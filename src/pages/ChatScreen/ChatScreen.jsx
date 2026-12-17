@@ -33,8 +33,8 @@ const ChatScreen = () => {
     setInput("");
     setLoading(true);
     try {
-      const reply = await askCinemaAgent(query);
-      setMessages((prev) => [...prev, { role: "bot", text: reply }]);
+      const { text: reply, items } = await askCinemaAgent(query);
+      setMessages((prev) => [...prev, { role: "bot", text: reply, items }]);
     } catch (error) {
       console.error(error.message);
       setMessages((prev) => [
@@ -71,6 +71,37 @@ const ChatScreen = () => {
                   <ReactMarkdown>{m.text}</ReactMarkdown>
                 ) : (
                   m.text
+                )}
+                {m.items?.length > 0 && (
+                  <div className="chat__cards">
+                    {m.items.map((item) => (
+                      <div className="chat__card" key={`${item.media_type}-${item.id}`}>
+                        <img
+                          className="chat__poster"
+                          src={item.poster}
+                          alt={item.title}
+                          loading="lazy"
+                        />
+                        <div className="chat__cardBody">
+                          <div className="chat__cardTitle">
+                            {item.title}
+                            {item.year && (
+                              <span className="chat__cardYear"> ({item.year})</span>
+                            )}
+                          </div>
+                          <p className="chat__cardText">{item.overview}</p>
+                          <a
+                            className="chat__watch"
+                            href={`/content/${item.media_type}/${item.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <i className="fa fa-play" aria-hidden="true"></i> Watch
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
