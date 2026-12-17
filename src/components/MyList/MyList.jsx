@@ -1,32 +1,26 @@
-import React, { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import React from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { deleteItemFromList } from "../../actions";
+import { userSelector } from "../../reducers/userSlice";
+import { removeFromWatchlist } from "../../api/watchlist";
 import "../../styles/hulkModal.css";
 import "./MyList.css";
 
 const POSTER = "https://image.tmdb.org/t/p/w342";
 
-const MyList = ({ favouriteMovies }) => {
+const MyList = () => {
+  const user = useSelector(userSelector);
   const myState = useSelector((state) => state.movieLocalStorage);
-  const [, setFavList] = useState(myState?.myList);
-  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // only entries that look like saved titles (App loads every localStorage key into the list)
+  // only entries that look like saved titles
   const list = (Array.isArray(myState?.myList) ? myState.myList : []).filter(
     (item) => item && item.id && (item.title || item.name)
   );
 
-  const removeMovieFromMyList = (movieId) => {
-    localStorage.removeItem(movieId);
-    let movieIndex = myState.myList.findIndex((item) => item.id == movieId);
-    let newList = [...myState.myList];
-    if (movieIndex > -1) {
-      newList.splice(movieIndex, 1);
-      dispatch(deleteItemFromList(newList));
-    }
-    setFavList(newList);
+  const removeMovieFromMyList = (item) => {
+    if (!user?.uid) return;
+    removeFromWatchlist(user.uid, item.media_type, item.id).catch((e) => console.error("watchlist", e.message));
   };
 
   const openTitle = (item) => {
@@ -85,7 +79,7 @@ const MyList = ({ favouriteMovies }) => {
                         </button>
                         <button
                           className="mylist__remove"
-                          onClick={() => removeMovieFromMyList(item.id)}
+                          onClick={() => removeMovieFromMyList(item)}
                           aria-label={`Remove ${item.title || item.name} from My List`}
                           title="Remove from list"
                         >

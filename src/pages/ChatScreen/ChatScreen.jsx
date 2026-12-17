@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { useSelector } from "react-redux";
 import Navbar from "../../components/Navbar/Navbar";
 import { askCinemaAgent } from "../../api/chat";
+import { userSelector } from "../../reducers/userSlice";
+import { createChat, deleteChat, loadMessages, saveMessage, subscribeChats } from "../../api/chatHistory";
 import "./ChatScreen.css";
 
 const SUGGESTIONS = [
@@ -17,24 +20,90 @@ const WELCOME = {
 };
 
 const ChatScreen = () => {
+  const user = useSelector(userSelector);
+  const uid = user?.uid;
   const [messages, setMessages] = useState([WELCOME]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [chats, setChats] = useState([]);
+  const [chatId, setChatId] = useState(null); // null = a new chat that is created on the first message
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef(null);
+  const chatIdRef = useRef(null);
+  chatIdRef.current = chatId;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
+  // past chats of this user, newest first
+  useEffect(() => {
+    if (!uid) return;
+    return subscribeChats(
+      uid,
+      setChats,
+      (e) => console.error("chat history", e.message)
+    );
+  }, [uid]);
+
+  const newChat = () => {
+    if (loading) return;
+    setChatId(null);
+    setMessages([WELCOME]);
+    setSidebarOpen(false);
+  };
+
+  const openChat = async (id) => {
+    if (loading || id === chatId) return setSidebarOpen(false);
+    setSidebarOpen(false);
+    setChatId(id);
+    try {
+      const saved = await loadMessages(uid, id);
+      setMessages([WELCOME, ...saved]);
+    } catch (e) {
+      console.error("load chat", e.message);
+    }
+  };
+
+  const removeChat = async (id) => {
+    if (!window.confirm("Delete this chat?")) return;
+    try {
+      await deleteChat(uid, id);
+      if (id === chatId) newChat();
+    } catch (e) {
+      console.error("delete chat", e.message);
+    }
+  };
+
+  // history is best-effort: a failed save must never break the conversation
+  const persist = async (message, firstText) => {
+    if (!uid) return;
+    try {
+      if (!chatIdRef.current) {
+        const id = await createChat(uid, firstText);
+        chatIdRef.current = id;
+        setChatId(id);
+      }
+      await saveMessage(uid, chatIdRef.current, message);
+    } catch (e) {
+      console.error("save message", e.message);
+    }
+  };
+
   const send = async (text) => {
     const query = text.trim();
     if (!query || loading) return;
-    setMessages((prev) => [...prev, { role: "user", text: query }]);
+    const userMsg = { role: "user", text: query };
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
+    const saving = persist(userMsg, query);
     try {
       const { text: reply, items, outro } = await askCinemaAgent(query);
-      setMessages((prev) => [...prev, { role: "bot", text: reply, items, outro }]);
+      const botMsg = { role: "bot", text: reply, items, outro };
+      setMessages((prev) => [...prev, botMsg]);
+      await saving; // make sure the chat doc exists before the reply is stored
+      persist(botMsg, query);
     } catch (error) {
       console.error(error.message);
       setMessages((prev) => [
@@ -58,7 +127,29 @@ const ChatScreen = () => {
   return (
     <div className="chatScreen">
       <Navbar />
+      <div className="chat__layout">
+      <aside className={`chat__sidebar${sidebarOpen ? " chat__sidebar--open" : ""}`}>
+        <button className="chat__new" onClick={newChat}>
+          <i className="fa fa-plus" aria-hidden="true"></i> New chat
+        </button>
+        <div className="chat__history">
+          {chats.length === 0 && <p className="chat__historyEmpty">Your conversations will appear here.</p>}
+          {chats.map((c) => (
+            <div key={c.id} className={`chat__historyItem${c.id === chatId ? " active" : ""}`}>
+              <button className="chat__historyTitle" onClick={() => openChat(c.id)} title={c.title}>
+                {c.title}
+              </button>
+              <button className="chat__historyDelete" onClick={() => removeChat(c.id)} aria-label="Delete chat">
+                <i className="fa fa-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          ))}
+        </div>
+      </aside>
       <div className="chat__container container">
+        <button className="chat__toggle" onClick={() => setSidebarOpen((o) => !o)}>
+          <i className="fa fa-bars" aria-hidden="true"></i> History
+        </button>
         <div className="chat__messages">
           {messages.map((m, i) => (
             <div key={i} className={`chat__row chat__row--${m.role}`}>
@@ -152,6 +243,7 @@ const ChatScreen = () => {
             Send
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

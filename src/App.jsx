@@ -13,6 +13,7 @@ import ScrollToTop from "./ScrollToTop";
 import SearchScreen from "./pages/SearchScreen/SearchScreen";
 import ChatScreen from "./pages/ChatScreen/ChatScreen";
 import { addList } from "./actions";
+import { migrateLocalWatchlist, subscribeWatchlist } from "./api/watchlist";
 
 function App() {
   const user = useSelector(userSelector);
@@ -32,26 +33,26 @@ function App() {
         setLoading(false);
       } else {
         setLoading(false);
-        dispatch(logout);
+        dispatch(logout());
       }
     });
     return unsubcribe;
   }, []);
 
+  // The watchlist lives in Firestore (users/{uid}/watchlist) so it follows the account across devices.
   useEffect(() => {
-    const getLocalData = () => {
-      let values = [],
-        keys = Object.keys(localStorage),
-        i = keys.length;
-      if (keys) {
-        while (i--) {
-          values.push(JSON.parse(localStorage.getItem(keys[i])));
-        }
-        dispatch(addList(values));
-      }
-    };
-    getLocalData();
-  }, []);
+    if (!user?.uid) {
+      dispatch(addList([]));
+      return;
+    }
+    migrateLocalWatchlist(user.uid).catch((e) => console.warn("watchlist migration", e.message));
+    const unsubscribe = subscribeWatchlist(
+      user.uid,
+      (items) => dispatch(addList(items)),
+      (error) => console.error("watchlist", error.message)
+    );
+    return unsubscribe;
+  }, [user?.uid]);
 
   return (
     <>

@@ -7,8 +7,9 @@ import WatchMovieModal from "../WatchMovieModal/WatchMovieModal";
 import "react-circular-progressbar/dist/styles.css";
 import requests, { API_KEY } from "../../api/request";
 import MyList from "../MyList/MyList";
-import { useDispatch, useSelector } from "react-redux";
-import { updateList } from "../../actions/index";
+import { useSelector } from "react-redux";
+import { userSelector } from "../../reducers/userSlice";
+import { addToWatchlist, removeFromWatchlist } from "../../api/watchlist";
 import Progressbar from "../CircularProgressbar/ProgressBar";
 import { Link } from "react-router-dom";
 
@@ -16,9 +17,8 @@ import { Link } from "react-router-dom";
 const Banner = ({ movieId, movieType, showDetails = false }) => {
   const [movieInfo, setMovieInfo] = useState();
   const [loading, setLoading] = useState(true);
-  const [myList, setMyList] = useState([]);
-  const myState = useSelector((state) => state.movieLocalStorage);
-  const dispatch = useDispatch();
+  const user = useSelector(userSelector);
+  const watchlist = useSelector((state) => state.movieLocalStorage.myList);
 
   useEffect(() => {
     const fetchMovie = async () => {
@@ -52,23 +52,16 @@ const Banner = ({ movieId, movieType, showDetails = false }) => {
     }
   }
 
-  const addToStorage = (movieInfo) => {
-    if (!localStorage.hasOwnProperty(movieInfo.id) && movieInfo) {
-      let newList = [myState];
-      if (movieInfo.seasons) {
-        movieInfo["media_type"] = "tv";
-        newList.push(movieInfo);
-      } else {
-        movieInfo["media_type"] = "movie";
-        newList.push(movieInfo);
-      }
-      dispatch(updateList(movieInfo));
-      localStorage.setItem(movieInfo.id, JSON.stringify(movieInfo));
-      setMyList(newList);
-    }
-  };
+  const inList =
+    Array.isArray(watchlist) && watchlist.some((i) => i.id == movieId && i.media_type == movieType);
 
-  useEffect(() => {}, [myList]);
+  const toggleWatchlist = () => {
+    if (!user?.uid || !movieInfo) return;
+    const action = inList
+      ? removeFromWatchlist(user.uid, movieType, movieId)
+      : addToWatchlist(user.uid, movieInfo, movieType);
+    action.catch((e) => console.error("watchlist", e.message));
+  };
 
   const title =
     movieInfo?.title || movieInfo?.name || movieInfo?.original_title || movieInfo?.original_name;
@@ -77,7 +70,6 @@ const Banner = ({ movieId, movieType, showDetails = false }) => {
     movieType == "movie"
       ? movieInfo?.runtime
       : movieInfo?.episode_run_time?.[0] || movieInfo?.last_episode_to_air?.runtime;
-  const inList = localStorage.hasOwnProperty(movieId);
 
   return (
     <>
@@ -144,7 +136,7 @@ const Banner = ({ movieId, movieType, showDetails = false }) => {
                   </button>
                   <button
                     className={`hero__icon hero__icon--heart${inList ? " is-added" : ""}`}
-                    onClick={() => addToStorage(movieInfo)}
+                    onClick={toggleWatchlist}
                     title={inList ? "In My List" : "Add to My List"}
                     aria-label={inList ? "In My List" : "Add to My List"}
                   >
@@ -181,7 +173,7 @@ const Banner = ({ movieId, movieType, showDetails = false }) => {
             }
             latestEpisode={movieInfo?.last_episode_to_air || false}
           />
-          <MyList favouriteMovies={myList} />
+          <MyList />
         </>
       )}
     </>

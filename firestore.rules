@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Everything the app stores lives under users/{uid}/... (watchlist, chats, messages).
+    // Only the signed-in owner can read or write their own data.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // anything else is denied by default
+  }
+}
