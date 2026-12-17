@@ -33,8 +33,8 @@ const ChatScreen = () => {
     setInput("");
     setLoading(true);
     try {
-      const { text: reply, items } = await askCinemaAgent(query);
-      setMessages((prev) => [...prev, { role: "bot", text: reply, items }]);
+      const { text: reply, items, outro } = await askCinemaAgent(query);
+      setMessages((prev) => [...prev, { role: "bot", text: reply, items, outro }]);
     } catch (error) {
       console.error(error.message);
       setMessages((prev) => [
@@ -55,6 +55,15 @@ const ChatScreen = () => {
     send(input);
   };
 
+  // The Navbar registers a global keydown listener that calls preventDefault() on every Enter,
+  // which stops the form from submitting. Handle Enter here so the chat input still works.
+  const onKeyDown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send(input);
+    }
+  };
+
   return (
     <div className="chatScreen">
       <Navbar />
@@ -65,7 +74,7 @@ const ChatScreen = () => {
               <div
                 className={`chat__bubble chat__bubble--${m.role}${
                   m.error ? " chat__bubble--error" : ""
-                }`}
+                }${m.items?.length ? " chat__bubble--wide" : ""}`}
               >
                 {m.role === "bot" ? (
                   <ReactMarkdown>{m.text}</ReactMarkdown>
@@ -73,23 +82,24 @@ const ChatScreen = () => {
                   m.text
                 )}
                 {m.items?.length > 0 && (
-                  <div className="chat__cards">
-                    {m.items.map((item) => (
-                      <div className="chat__card" key={`${item.media_type}-${item.id}`}>
+                  <ol className="chat__list">
+                    {m.items.map((item, idx) => (
+                      <li className="chat__item" key={`${item.media_type}-${item.id}`}>
+                        <span className="chat__rank">{idx + 1}</span>
                         <img
                           className="chat__poster"
                           src={item.poster}
                           alt={item.title}
                           loading="lazy"
                         />
-                        <div className="chat__cardBody">
-                          <div className="chat__cardTitle">
+                        <div className="chat__itemBody">
+                          <div className="chat__itemTitle">
                             {item.title}
                             {item.year && (
-                              <span className="chat__cardYear"> ({item.year})</span>
+                              <span className="chat__itemYear"> ({item.year})</span>
                             )}
                           </div>
-                          <p className="chat__cardText">{item.overview}</p>
+                          <p className="chat__itemText">{item.overview}</p>
                           <a
                             className="chat__watch"
                             href={`/content/${item.media_type}/${item.id}`}
@@ -99,8 +109,13 @@ const ChatScreen = () => {
                             <i className="fa fa-play" aria-hidden="true"></i> Watch
                           </a>
                         </div>
-                      </div>
+                      </li>
                     ))}
+                  </ol>
+                )}
+                {m.outro && (
+                  <div className="chat__outro">
+                    <ReactMarkdown>{m.outro}</ReactMarkdown>
                   </div>
                 )}
               </div>
@@ -132,6 +147,7 @@ const ChatScreen = () => {
             placeholder="Ask about a movie or TV show..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKeyDown}
             disabled={loading}
             maxLength={500}
             autoFocus
