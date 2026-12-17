@@ -1,111 +1,115 @@
-.profileScreen{
-    width: 100%;
-    background-color: black;
-    height: 100vh;
-    color: white;
+.profileScreen {
+  min-height: 100vh;
+  color: #fff;
+  background: radial-gradient(circle at 50% 0%, #1a4510 0%, #050805 55%, #000 100%);
 }
 
-.profileScreen__content{
-    display: flex;
-    flex-direction: column;
-    width: 40%;
-    margin-left: auto;
-    margin-right:auto;
-    padding-top: 5px;
-    max-width: 800px;
-}
-.profileScreen__content > h1{
-    font-size: 48px;
-    font-weight: 400;
-    border-bottom: 1px solid rgba(255,255,255,.25);
-    margin-bottom:  10px;
-}
-.profileScreen__info{
-    display: flex;
-}
-.profileScreen__info > a > img{
-    height: 100px;
- }
-
-.profileScreen__details{
-   color: white;
-   margin-left: 25px;
-   flex: 1;
+.profile {
+  min-height: 100vh;
+  padding: calc(var(--nav-h) + 40px) 16px 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-.profileScreen__details > h2{
-    background-color: gray;
-    padding: 15px;
-    font-size: 15px;
-    padding-left: 20px;
-}
-.profileScreen__plans{
-    margin-top: 12px;
-}
-.profileScreen__plans h3{
-    border-bottom: 1px solid rgba(255,255,255,.25);
-    padding-bottom: 1rem;
-}
-.profileScreen__signOut{
-    padding: 10px 0px;
-    margin-left: 0;
-    font-size: 1rem;
-    color: white;
-    background-color: #5D7924;
-    cursor: pointer;
-    border: none;
-    font-weight: 600;
-    margin-top: 5%;
-    width: 100%;
-    border-radius: 0;
-}
-.renewal__date{
-    margin-top: 0.6rem;
-    color: gray;
-}
-.plans{
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    margin-top: 1rem;
-    margin-left: 1rem;
-}
-.plans h6{
-    color: gray;
+.profile__card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px 32px 32px;
+  text-align: center;
+  background: rgba(14, 22, 11, 0.72);
+  border: 1px solid rgba(95, 209, 43, 0.22);
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 60px rgba(95, 209, 43, 0.08);
 }
 
-.plans .plan__btn{
-    color: white;
-    background-color: #5D7924;
-    padding: 7px 17px 7px 17px;
-    border-radius: 0;
-    font-size: 1.1rem;
-}
-.plans .plan__btn__current{
-    background-color: gray;
-    border-radius: 0;
-    font-size: 1.1rem;
-    padding: 7px 17px 7px 17px;
+.profile__avatar {
+  width: 104px;
+  height: 104px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #031200;
+  background: linear-gradient(135deg, #7bea45, #2c7a10);
+  box-shadow: 0 0 0 4px #0b0f09, 0 0 0 6px rgba(95, 209, 43, 0.6), 0 10px 30px rgba(95, 209, 43, 0.3);
 }
 
-@media screen and (max-width:768px) {
-    .profileScreen__content > h1{
-        font-size: 28px;
-    }
-    .profileScreen__info > a > img{
-        height: 40px;
-    }
-    .profileScreen__content{
-        width: 90%;
-    }
-    .plans .plan__btn{
-        padding: 5px 10px 5px 10px;
-    }
-    .plans .plan__btn__current{
-        padding: 5px 10px 5px 10px;
-    }
-    .profileScreen__plans > h3{
-        font-size: 20px;
-    }
-    
+.profile__name {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin: 0;
+  word-break: break-word;
+}
+.profile__tag {
+  margin: 4px 0 26px;
+  color: #8fd36f;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profile__fields {
+  margin: 0 0 26px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.profile__field {
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+.profile__field dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #9db596;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.profile__field dt i {
+  color: #5fd12b;
+  margin-right: 6px;
+}
+.profile__field dd {
+  margin: 0;
+  font-size: 1rem;
+  word-break: break-all;
+}
+
+.profile__signOut {
+  width: 100%;
+  padding: 13px 0;
+  border: 1px solid rgba(255, 90, 77, 0.5);
+  border-radius: 14px;
+  background: rgba(255, 90, 77, 0.1);
+  color: #ff8a80;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.1s;
+}
+.profile__signOut i {
+  margin-right: 8px;
+}
+.profile__signOut:hover {
+  background: #e5483a;
+  color: #fff;
+}
+.profile__signOut:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 480px) {
+  .profile__card {
+    padding: 32px 20px 24px;
+  }
 }

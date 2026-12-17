@@ -16,7 +16,7 @@ const SearchScreen = () => {
     const searchData = async () => {
       await instance
         .get(
-          `search/multi?api_key=${API_KEY}&language=en-US&query=${searchQuery}&page=1&include_adult=false`
+          `search/multi?api_key=${API_KEY}&language=en-US&query=${encodeURIComponent(searchQuery || "")}&page=1&include_adult=false`
         )
         .then((result) => {
           setSearchList(result?.data?.results);
@@ -27,7 +27,7 @@ const SearchScreen = () => {
         });
     };
     searchData();
-  }, []);
+  }, [searchQuery]);
 
   return (
     <>

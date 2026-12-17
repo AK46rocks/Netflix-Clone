@@ -1,17 +1,17 @@
 import React from "react";
 import "./ProfileScreen.css";
-import ProfileNavbar from "../../components/ProfileNavbar/ProfileNavbar";
-import { useNavigate } from "react-router-dom";
+import Navbar from "../../components/Navbar/Navbar";
 import { getAuth, signOut } from "firebase/auth";
 import { useSelector } from "react-redux";
 import { userSelector } from "../../reducers/userSlice";
 
 const ProfileScreen = () => {
   const user = useSelector(userSelector);
+  const name = user?.displayName || "User";
+  const initial = (name || user?.email || "U").trim().charAt(0).toUpperCase();
 
   const userSignOut = () => {
-    const auth = getAuth();
-    signOut(auth)
+    signOut(getAuth())
       .then(() => {
         window.location.href = "/";
       })
@@ -21,59 +21,38 @@ const ProfileScreen = () => {
   };
 
   return (
-    <>
-      <div className="profileScreen">
-        <ProfileNavbar />
+    <div className="profileScreen">
+      <Navbar />
 
-        <div className="profileScreen__content">
-          <h1>Hello, {user.displayName}</h1>
-          <div className="profileScreen__info">
-            <a href="/profile">
-              <img
-                src="https://i.pinimg.com/originals/61/54/76/61547625e01d8daf941aae3ffb37f653.png"
-                alt="navLogo"
-              />
-            </a>
-
-            <div className="profileScreen__details">
-              <h2>{user.email} </h2>
-              <div className="profileScreen__plans">
-                <h3>Plans (Current Plan: Premium)</h3>
-                <h6 className="renewal__date">Renewal Date: date</h6>
-
-                <div className="plans">
-                  <h6>
-                    Standard <br /> 1080p
-                  </h6>
-                  <button className="plan__btn">Subscribe</button>
-                </div>
-                <div className="plans">
-                  <h6>
-                    Basic <br /> 480p
-                  </h6>
-                  <button className="plan__btn">Subscribe</button>
-                </div>
-                <div className="plans">
-                  <h6>
-                    Premium <br /> 4K+HDR
-                  </h6>
-                  <button className="plan__btn__current">
-                    Current Package
-                  </button>
-                </div>
-
-                <button
-                  onClick={userSignOut}
-                  className="profileScreen__signOut"
-                >
-                  Sign Out
-                </button>
-              </div>
-            </div>
+      <main className="profile">
+        <section className="profile__card">
+          <div className="profile__avatar" aria-hidden="true">
+            {initial}
           </div>
-        </div>
-      </div>
-    </>
+          <h1 className="profile__name">{name}</h1>
+          <p className="profile__tag">Hulk TV member</p>
+
+          <dl className="profile__fields">
+            <div className="profile__field">
+              <dt>
+                <i className="fa fa-user" aria-hidden="true"></i> Name
+              </dt>
+              <dd>{name}</dd>
+            </div>
+            <div className="profile__field">
+              <dt>
+                <i className="fa fa-envelope" aria-hidden="true"></i> Email
+              </dt>
+              <dd>{user?.email}</dd>
+            </div>
+          </dl>
+
+          <button className="profile__signOut" onClick={userSignOut}>
+            <i className="fa fa-right-from-bracket" aria-hidden="true"></i> Sign out
+          </button>
+        </section>
+      </main>
+    </div>
   );
 };
 

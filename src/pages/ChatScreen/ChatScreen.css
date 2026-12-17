@@ -2,12 +2,12 @@
   background: radial-gradient(circle at 50% -10%, #12300a 0%, #000 55%) no-repeat, #000 !important;
   min-height: 100vh;
   color: #fff;
-  padding-top: 80px;
+  padding-top: var(--nav-h);
 }
 .chat__container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 80px);
+  height: calc(100vh - var(--nav-h));
   max-width: 820px;
   padding-bottom: 16px;
 }

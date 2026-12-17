@@ -55,15 +55,6 @@ const ChatScreen = () => {
     send(input);
   };
 
-  // The Navbar registers a global keydown listener that calls preventDefault() on every Enter,
-  // which stops the form from submitting. Handle Enter here so the chat input still works.
-  const onKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      send(input);
-    }
-  };
-
   return (
     <div className="chatScreen">
       <Navbar />
@@ -147,7 +138,6 @@ const ChatScreen = () => {
             placeholder="Ask about a movie or TV show..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
             disabled={loading}
             maxLength={500}
             autoFocus

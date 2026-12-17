@@ -1,63 +1,164 @@
-.navbar{
-    background-color: transparent;
-    padding-top: 0.7rem;
-    width: 100%;
+:root {
+  --nav-h: 68px;            /* the navbar is exactly this tall on every page and screen size */
+  --hulk-green: #4cb51f;
+  --hulk-green-bright: #5fd12b;
 }
-.navbar__dark{
-    background-color: black;
+
+.hnav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  z-index: 1000;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+  transition: background 0.25s ease, box-shadow 0.25s ease, backdrop-filter 0.25s ease;
 }
-.navbar-brand {
-    max-width: 80px;
+.hnav--solid {
+  background: rgba(8, 12, 6, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 -1px 0 rgba(95, 209, 43, 0.18), 0 6px 24px rgba(0, 0, 0, 0.4);
 }
-.nav__logo{
-    width: 100%;
+
+.hnav__inner {
+  height: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
 }
-.nav__avatar{
-    width: 40px;
+
+.hnav__brand {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
-.search__content{
-   position: relative;    
+.hnav__brand img {
+  height: 40px;   /* fixed, so a taller logo can never stretch the bar */
+  width: auto;
+  display: block;
 }
-.search__content .search__input{
-    background-color: transparent;
-    outline: 0;
-    border: 1px solid silver;
-    color: white;
-    padding: 6px 9px 5px 9px;
-    border-radius: 20px;
+
+.hnav__links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.search__content .search__input:hover{
-    border: 1px solid white;
+.hnav__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #cfd8cb;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
 }
-::-webkit-input-placeholder { /* Edge */
-    color: white;
+.hnav__link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.hnav__link.active {
+  color: #fff;
+  background: rgba(95, 209, 43, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(95, 209, 43, 0.45);
+}
+.hnav__link i {
+  color: var(--hulk-green-bright);
+  font-size: 0.9rem;
+}
+
+.hnav__search {
+  margin-left: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.hnav__search i {
+  position: absolute;
+  left: 14px;
+  color: #9db596;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.hnav__search input {
+  width: 240px;
+  height: 40px;
+  padding: 0 16px 0 38px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.9rem;
+  outline: 0;
+  transition: width 0.25s ease, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.hnav__search input::placeholder {
+  color: #9db596;
+}
+.hnav__search input:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.hnav__search input:focus {
+  width: 340px;
+  background: rgba(0, 0, 0, 0.55);
+  border-color: var(--hulk-green-bright);
+  box-shadow: 0 0 0 3px rgba(95, 209, 43, 0.22);
+}
+
+.hnav__avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #5fd12b, #2c7a10);
+  color: #031200;
+  font-weight: 800;
+  font-size: 1rem;
+  text-decoration: none;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(95, 209, 43, 0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.hnav__avatar:hover,
+.hnav__avatar.active {
+  transform: scale(1.06);
+  color: #031200;
+  box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--hulk-green-bright);
+}
+
+@media (max-width: 760px) {
+  .hnav__inner {
+    padding: 0 14px;
+    gap: 10px;
   }
-
-.search__content .search__icon{
-    position: absolute;
+  .hnav__brand img {
+    height: 32px;
+  }
+  .hnav__link span {
+    display: none;     /* icons only on small screens */
+  }
+  .hnav__link {
+    padding: 9px 11px;
+  }
+  .hnav__search input,
+  .hnav__search input:focus {
+    width: 150px;
+  }
+  .hnav__search input:focus {
+    width: 190px;
+  }
+  .hnav__avatar {
+    width: 34px;
+    height: 34px;
     font-size: 0.9rem;
-    top: 1px;
-    bottom: 1px;
-    right: 6px;
-    z-index: 2;
-    color: white;
-    border: 0;
-}
-.search__content .search__icon:hover{
-    color: white;
-}
-
-@media screen and (max-width:700px) {
-    .nav__logo{
-        width: 80.2px;
-    }
-    .nav__avatar{
-        width: 30px;
-    }
-    .search__content .search__input{
-        font-size: smaller;
-    }
-    .search__content .search__icon{
-        font-size: smaller;
-    }    
+  }
 }
