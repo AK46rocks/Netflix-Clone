@@ -11,6 +11,7 @@ import Loading from "./components/Loading/Loading";
 import MovieScreen from "./pages/MovieScreen/MovieScreen";
 import ScrollToTop from "./ScrollToTop";
 import SearchScreen from "./pages/SearchScreen/SearchScreen";
+import ChatScreen from "./pages/ChatScreen/ChatScreen";
 import { addList } from "./actions";
 
 function App() {
@@ -77,6 +78,7 @@ function App() {
                   element={<MovieScreen />}
                 ></Route>
                 <Route exact path="/search" element={<SearchScreen />}></Route>
+                <Route exact path="/chat" element={<ChatScreen />}></Route>
               </Routes>
             </ScrollToTop>
           </>

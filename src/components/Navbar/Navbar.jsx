@@ -67,6 +67,9 @@ const Navbar = () => {
               <i className="fa fa-search" aria-hidden="true"></i>
             </button>
           </div>
+          <NavLink className="text-white text-decoration-none" to="/chat">
+            <i className="fa fa-comments me-1" aria-hidden="true"></i> Chat
+          </NavLink>
           <NavLink className="" aria-current="page" to="/profile">
             <img
               className="nav__avatar"

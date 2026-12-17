@@ -1,0 +1,110 @@
+.chatScreen {
+  background-color: #000 !important;
+  min-height: 100vh;
+  color: #fff;
+  padding-top: 80px;
+}
+.chat__container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 80px);
+  max-width: 820px;
+  padding-bottom: 16px;
+}
+.chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 4px;
+}
+.chat__row {
+  display: flex;
+  margin-bottom: 12px;
+}
+.chat__row--user {
+  justify-content: flex-end;
+}
+.chat__bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+.chat__bubble--user {
+  background: #e50914;
+  border-bottom-right-radius: 4px;
+}
+.chat__bubble--bot {
+  background: #1f1f1f;
+  border-bottom-left-radius: 4px;
+}
+.chat__bubble--error {
+  border: 1px solid #e50914;
+}
+.chat__bubble p:last-child,
+.chat__bubble ul:last-child {
+  margin-bottom: 0;
+}
+.chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chat__suggestions button {
+  background: transparent;
+  border: 1px solid #555;
+  color: #ddd;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+.chat__suggestions button:hover {
+  border-color: #fff;
+  color: #fff;
+}
+.chat__form {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+}
+.chat__form input {
+  flex: 1;
+  background: #141414;
+  border: 1px solid silver;
+  color: #fff;
+  border-radius: 24px;
+  padding: 10px 16px;
+  outline: 0;
+}
+.chat__form input:focus {
+  border-color: #fff;
+}
+.chat__form button {
+  background: #e50914;
+  border: 0;
+  color: #fff;
+  border-radius: 24px;
+  padding: 0 22px;
+}
+.chat__form button:disabled {
+  opacity: 0.5;
+}
+.chat__typing {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.chat__typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #aaa;
+  animation: chatBlink 1.2s infinite;
+}
+.chat__typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat__typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chatBlink {
+  0%, 80%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
