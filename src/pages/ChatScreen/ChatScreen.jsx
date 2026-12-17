@@ -90,6 +90,12 @@ const ChatScreen = () => {
                               <span className="chat__itemYear"> ({item.year})</span>
                             )}
                           </div>
+                          {item.rating && (
+                            <div className="chat__rating" title="TMDB user score">
+                              <i className="fa fa-star" aria-hidden="true"></i> {item.rating}
+                              <span> / 10</span>
+                            </div>
+                          )}
                           <p className="chat__itemText">{item.overview}</p>
                           <a
                             className="chat__watch"

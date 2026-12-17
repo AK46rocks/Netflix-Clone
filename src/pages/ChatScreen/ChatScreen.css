@@ -184,6 +184,16 @@
   color: #8fd36f;
   font-weight: 400;
 }
+.chat__rating {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffd24a;
+}
+.chat__rating span {
+  color: #8d8d8d;
+  font-weight: 400;
+}
 .chat__itemText {
   font-size: 0.88rem;
   color: #b5b5b5;
