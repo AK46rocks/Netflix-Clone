@@ -1,0 +1,96 @@
+/* Shared Hulk-theme styling for the Bootstrap modals (trailer, watch, my list). */
+.modal-backdrop.show {
+  opacity: 0.82;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.hulk-modal .modal-content {
+  background: linear-gradient(180deg, rgba(17, 28, 13, 0.98), rgba(6, 10, 5, 0.99));
+  border: 1px solid rgba(95, 209, 43, 0.28);
+  border-radius: 20px;
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 70px rgba(95, 209, 43, 0.08);
+}
+
+.hulk-modal__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(95, 209, 43, 0.16);
+}
+.hulk-modal__logo {
+  height: 30px;
+  width: auto;
+}
+.hulk-modal__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hulk-modal__title span {
+  color: #8fd36f;
+  font-weight: 500;
+}
+.hulk-modal__close {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.hulk-modal__close:hover {
+  background: #e5483a;
+  border-color: #e5483a;
+  transform: rotate(90deg);
+}
+.hulk-modal__body {
+  padding: 18px;
+}
+
+/* 16:9 player that scales with the modal instead of a fixed pixel height */
+.hulk-player {
+  position: relative;
+  /* as wide as the modal allows, but never taller than the window (keeps 16:9) */
+  width: min(100%, calc((100vh - 270px) * 16 / 9));
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(95, 209, 43, 0.25), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+.hulk-player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.hulk-player__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #9db596;
+  text-align: center;
+  padding: 20px;
+}
+.hulk-player__empty i {
+  font-size: 2.4rem;
+  color: #3f7d22;
+}

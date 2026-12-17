@@ -8,13 +8,14 @@
     --gradient-bar: linear-gradient(103.22deg, #AE67FA -13.86%, #F49867 99.55%);
     
     --color-bg: #5D7924;
-    --color-footer : black;
+    --color-footer : linear-gradient(180deg, #000 0%, #060d05 100%);
     --color-blog: #042c54;
     --color-text: #81AFDD;
     --color-subtext: #FF8A71;
   }
 footer{
     background: var(--color-footer);
+    border-top: 1px solid rgba(95, 209, 43, 0.18);
     color: #fff;
     margin-top: 30px;
     padding-bottom: 5rem;
@@ -74,10 +75,11 @@ footer .main-hero-para{
 
 footer .fontawesome-style{
     font-size: 48px;
-    color: #5D7924;
+    color: #4cb51f;
+    transition: color 0.2s;
 }
 footer .fontawesome-style:hover{
-    color: #222222;
+    color: #7bea45;
 }
 footer .line{
     color: #fff;

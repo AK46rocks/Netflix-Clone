@@ -1,23 +1,119 @@
-.mylist__card{
-    cursor: pointer;
-    width: 230px;
-    height: 270px;
-    position: relative;
-    background-color: black;
+.mylist__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
 }
-.mylist__card > img{
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 90%;
-    position: absolute;
+.mylist__card {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #121a0f;
+  border: 1px solid rgba(95, 209, 43, 0.16);
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.mylist__card .remove__movie{
-    z-index: 1;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    border-radius: 0;
-    border: 0;
+.mylist__card:hover {
+  transform: translateY(-4px);
+  border-color: #5fd12b;
+  box-shadow: 0 10px 26px rgba(95, 209, 43, 0.2);
+}
+.mylist__card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mylist__noposter {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+  color: #b8e9a3;
+}
+.mylist__overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 36px 10px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 30%, transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.mylist__card:hover .mylist__overlay,
+.mylist__card:focus-within .mylist__overlay {
+  opacity: 1;
+  transform: none;
+}
+.mylist__name {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mylist__actions {
+  display: flex;
+  gap: 6px;
+}
+.mylist__open,
+.mylist__remove {
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.mylist__open {
+  flex: 1;
+  background: #4cb51f;
+  color: #031200;
+}
+.mylist__open:hover {
+  background: #5fd12b;
+}
+.mylist__remove {
+  width: 32px;
+  background: rgba(255, 90, 77, 0.18);
+  color: #ff8a80;
+}
+.mylist__remove:hover {
+  background: #e5483a;
+  color: #fff;
+}
+
+/* touch screens have no hover: always show the actions */
+@media (hover: none) {
+  .mylist__overlay {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mylist__empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: #9db596;
+}
+.mylist__empty i {
+  font-size: 2.6rem;
+  color: #3f7d22;
+  margin-bottom: 14px;
+}
+.mylist__empty h6 {
+  color: #fff;
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+.mylist__empty p {
+  margin: 0;
 }

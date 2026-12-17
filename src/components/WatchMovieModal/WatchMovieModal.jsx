@@ -1,10 +1,13 @@
 import React, { useEffect } from "react";
 import { useState, useRef } from "react";
 import instance from "../../api/axios";
+import useModalOpen from "../../hooks/useModalOpen";
+import "../../styles/hulkModal.css";
 import "./WatchMovieModal.css";
 
-const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode }) => {
+const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode, title }) => {
   const iframeRef = useRef(null);
+  const open = useModalOpen("streamMovie");
 
   const [selectedSeason, setSelectedSeason] = useState("1");
   const [selectedEpisode, setSelectedEpisode] = useState("1");
@@ -19,7 +22,7 @@ const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode }) => {
       if (latestEpisode && selectedSeason == latestEpisode.season_number) {
         setEpCount(latestEpisode.episode_number + 1);
       } else {
-        setEpCount(tvSeasons[selectedSeason - 1]?.episode_count + 1 || "1");
+        setEpCount(tvSeasons?.[selectedSeason - 1]?.episode_count + 1 || "1");
       }
     }
   }, [selectedSeason]);
@@ -102,94 +105,108 @@ const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode }) => {
   };
 
   return (
-    <>
-      <div
-        className="modal fade"
-        id="streamMovie"
-        tabIndex="-1"
-        aria-labelledby="exampleModalLabel"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-lg modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header bg-dark">
-              <img
-                src="/images/hulk-logo.svg"
-                alt="HulkuTV"
-                width="60px"
-              />
-              <button
-                type="button"
-                className="btn-close bg-light"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
-            </div>
-            <div className="modal-body bg-dark">
-              {movieType == "tv" ? (
+    <div
+      className="modal fade hulk-modal"
+      id="streamMovie"
+      tabIndex="-1"
+      aria-labelledby="streamMovieLabel"
+      aria-hidden="true"
+    >
+      <div className="modal-dialog modal-xl modal-dialog-centered">
+        <div className="modal-content">
+          <div className="hulk-modal__header">
+            <img className="hulk-modal__logo" src="/images/hulk-logo.svg" alt="Hulk TV" />
+            <h5 className="hulk-modal__title" id="streamMovieLabel">
+              {title ? <>{title} <span>· Watch now</span></> : "Watch now"}
+            </h5>
+            <button
+              type="button"
+              className="hulk-modal__close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            >
+              <i className="fa fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div className="hulk-modal__body">
+            <div className="watch__controls">
+              {movieType == "tv" && (
                 <>
-                  <select
-                    className="select__season"
-                    onChange={(e) => setSelectedSeason(e.target.value)}
-                  >
-                    {tvSeasons &&
-                      tvSeasons.map((season) => (
-                        <option
-                          value={season.season_number}
-                          disabled={season.episode_count == 0 ? true : false}
-                        >
-                          {season.name}
-                        </option>
-                      ))}
-                  </select>
-                  <select
-                    className="select__ep"
-                    onChange={(e) => setSelectedEpisode(e.target.value)}
-                  >
-                    {Array.from(Array(epCount).keys())
-                      .slice(1)
-                      .map((epNo) => (
-                        <option value={epNo}>Episode {epNo}</option>
-                      ))}
-                  </select>
-                  <br></br>
+                  <label className="watch__field">
+                    <span>Season</span>
+                    <select
+                      value={selectedSeason}
+                      onChange={(e) => {
+                        setSelectedSeason(e.target.value);
+                        setSelectedEpisode("1");
+                      }}
+                    >
+                      {tvSeasons &&
+                        tvSeasons.map((season) => (
+                          <option
+                            key={season.season_number}
+                            value={season.season_number}
+                            disabled={season.episode_count == 0}
+                          >
+                            {season.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label className="watch__field">
+                    <span>Episode</span>
+                    <select
+                      value={selectedEpisode}
+                      onChange={(e) => setSelectedEpisode(e.target.value)}
+                    >
+                      {Array.from(Array(epCount).keys())
+                        .slice(1)
+                        .map((epNo) => (
+                          <option key={epNo} value={epNo}>
+                            Episode {epNo}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
                 </>
-              ) : (
-                <></>
               )}
-              <select
-                className="select__server"
-                onChange={(e) => setSelectedServer(e.target.value)}
-              >
-                {Array.from(Array(6).keys())
-                  .slice(1)
-                  .map((item) => (
-                    <option value={item}>Server {item} {item == 1 || item == 4 ? "(Multi-Lang)":""}</option>
-                  ))}
-              </select>
-
-              <iframe
-              ref={iframeRef}
-                className="mt-2"
-                gesture="media"
-                src={movieServerList(movieType, selectedServer, movieId, selectedSeason, selectedEpisode)}
-                width="100%"
-                height="400px"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                allowFullScreen
-              ></iframe>
-
-              <button
-                onClick={handleFullscreen}
-                className="fs__button"
-              >
-                Watch Fullscreen
+              <label className="watch__field">
+                <span>Server</span>
+                <select value={selectedServer} onChange={(e) => setSelectedServer(e.target.value)}>
+                  {Array.from(Array(6).keys())
+                    .slice(1)
+                    .map((item) => (
+                      <option key={item} value={String(item)}>
+                        Server {item} {item == 1 || item == 4 ? "(Multi-Lang)" : ""}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <button type="button" onClick={handleFullscreen} className="fs__button">
+                <i className="fa fa-expand" aria-hidden="true"></i> Fullscreen
               </button>
             </div>
+
+            <div className="hulk-player">
+              {open && (
+                <iframe
+                  ref={iframeRef}
+                  title="Player"
+                  gesture="media"
+                  src={movieServerList(movieType, selectedServer, movieId, selectedSeason, selectedEpisode)}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                  allowFullScreen
+                ></iframe>
+              )}
+            </div>
+            <p className="watch__hint">
+              <i className="fa fa-circle-info" aria-hidden="true"></i> Video not loading? Switch to another server.
+            </p>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

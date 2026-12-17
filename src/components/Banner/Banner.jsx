@@ -9,9 +9,11 @@ import requests, { API_KEY } from "../../api/request";
 import MyList from "../MyList/MyList";
 import { useDispatch, useSelector } from "react-redux";
 import { updateList } from "../../actions/index";
-import Progressbar from "../CircularProgressBar/ProgressBar";
+import Progressbar from "../CircularProgressbar/ProgressBar";
+import { Link } from "react-router-dom";
 
-const Banner = ({ movieId, movieType }) => {
+// showDetails: on the home page the hero is a random pick, so offer a link to its content page
+const Banner = ({ movieId, movieType, showDetails = false }) => {
   const [movieInfo, setMovieInfo] = useState();
   const [loading, setLoading] = useState(true);
   const [myList, setMyList] = useState([]);
@@ -68,103 +70,110 @@ const Banner = ({ movieId, movieType }) => {
 
   useEffect(() => {}, [myList]);
 
+  const title =
+    movieInfo?.title || movieInfo?.name || movieInfo?.original_title || movieInfo?.original_name;
+  const year = (movieInfo?.release_date || movieInfo?.first_air_date || "").substring(0, 4);
+  const runtime =
+    movieType == "movie"
+      ? movieInfo?.runtime
+      : movieInfo?.episode_run_time?.[0] || movieInfo?.last_episode_to_air?.runtime;
+  const inList = localStorage.hasOwnProperty(movieId);
+
   return (
     <>
       {loading ? (
         <Loading />
       ) : (
         <>
-          <header className="banner">
+          <header className="hero">
             <div
-              className="banner__content"
+              className="hero__bg"
               style={{
                 backgroundImage: `url("${requests.imageUrlPrefix}${
                   movieInfo?.backdrop_path || movieInfo?.poster_path || ""
                 }")`,
-                backgroundSize: "cover",
-                backgroundPosition: "top center",
               }}
             ></div>
-            <div className="banner__info">
-              <h1 className="banner__title d-flex flex-direction-row">
-                {movieInfo?.title ||
-                  movieInfo?.name ||
-                  movieInfo?.original_title ||
-                  movieInfo?.original_name}
-                <span>
-                  (
-                  {movieInfo?.release_date?.substring(0, 4) ||
-                    movieInfo?.first_air_date?.substring(0, 4) ||
-                    "2022"}
-                  )
-                </span>
-              </h1>
-              <div className="banner__genres">
-                {movieInfo?.genres &&
-                  movieInfo.genres
-                    .slice(0, 3)
-                    .map((gen) => (
-                      <span className="genres__info">{gen.name}</span>
-                    ))}
-                <span className="banner__runtime">
-                  {movieInfo && movieType == "movie"
-                    ? calMovieRuntime(movieInfo?.runtime || 120)
-                    : calMovieRuntime(
-                        movieInfo?.episode_run_time[0] ||
-                          movieInfo?.last_episode_to_air?.runtime ||
-                          40
-                      )}
-                </span>
-              </div>
-              <div className="banner__buttons">
-                <button
-                  className="banner_btn"
-                  data-bs-toggle="modal"
-                  data-bs-target="#playTrailer"
-                >
-                  Play Trailer
-                  <i className="fa-solid fa-play ms-md-3 ms-2"></i>
-                </button>
+            <div className="hero__shade"></div>
 
-                <button data-bs-toggle="modal" data-bs-target="#streamMovie">
-                  Watch Now
-                  <i className="fa-solid fa-play ms-md-3 ms-2"></i>
-                </button>
-                <button data-bs-toggle="modal" data-bs-target="#openMyList">
-                  <i className="fa-solid fa-list"></i>
-                </button>
-                <button
-                  className="give__heart"
-                  onClick={() => addToStorage(movieInfo)}
-                >
-                  {!localStorage.hasOwnProperty(movieId) ? (
-                    <i className="fa-solid fa-heart tooltip__info"></i>
-                  ) : (
-                    <i
-                      className="fa-solid fa-heart tooltip__info"
-                      style={{ color: "red" }}
-                    ></i>
+            <div className="hero__inner">
+              <div className="hero__info">
+                <h1 className="hero__title">{title}</h1>
+
+                <div className="hero__meta">
+                  {year && <span className="hero__pill hero__pill--solid">{year}</span>}
+                  {runtime ? <span className="hero__pill">{calMovieRuntime(runtime)}</span> : null}
+                  {movieInfo?.genres?.slice(0, 3).map((gen) => (
+                    <span className="hero__pill" key={gen.id}>
+                      {gen.name}
+                    </span>
+                  ))}
+                </div>
+
+                {movieInfo?.tagline && <p className="hero__tagline">“{movieInfo.tagline}”</p>}
+                <p className="hero__overview">{truncate(movieInfo?.overview || "No description available.", 260)}</p>
+
+                <div className="hero__actions">
+                  <button
+                    className="hero__btn hero__btn--primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#streamMovie"
+                  >
+                    <i className="fa-solid fa-play"></i> Watch Now
+                  </button>
+                  <button
+                    className="hero__btn hero__btn--glass"
+                    data-bs-toggle="modal"
+                    data-bs-target="#playTrailer"
+                  >
+                    <i className="fa-solid fa-film"></i> Play Trailer
+                  </button>
+                  {showDetails && (
+                    <Link className="hero__btn hero__btn--glass" to={`/content/${movieType}/${movieId}`}>
+                      <i className="fa-solid fa-circle-info"></i> More Info
+                    </Link>
                   )}
-                </button>
-              </div>
-              <div className="banner__progress">
-                <p className="banner__description">
-                  {truncate(movieInfo?.overview || "description", 150)}
-                </p>
-                <div className="banner__progressbar text-center">
-                  <Progressbar votes={movieInfo?.vote_average || 7.4} />
-                  <span className="user__score">User Score</span>
+                  <button
+                    className="hero__icon"
+                    data-bs-toggle="modal"
+                    data-bs-target="#openMyList"
+                    title="Open My List"
+                    aria-label="Open My List"
+                  >
+                    <i className="fa-solid fa-list"></i>
+                  </button>
+                  <button
+                    className={`hero__icon hero__icon--heart${inList ? " is-added" : ""}`}
+                    onClick={() => addToStorage(movieInfo)}
+                    title={inList ? "In My List" : "Add to My List"}
+                    aria-label={inList ? "In My List" : "Add to My List"}
+                  >
+                    <i className="fa-solid fa-heart"></i>
+                  </button>
                 </div>
               </div>
-            </div>
 
-            <div className="banner__fadeBottom"></div>
+              <div className="hero__side">
+                <div className="hero__score">
+                  <Progressbar votes={movieInfo?.vote_average || 7.4} />
+                  <span>User Score</span>
+                </div>
+                {!showDetails && movieInfo?.poster_path && (
+                  <img
+                    className="hero__poster"
+                    src={`https://image.tmdb.org/t/p/w500${movieInfo.poster_path}`}
+                    alt={title}
+                  />
+                )}
+              </div>
+            </div>
           </header>
 
-          <TrailerModal embedKey={movieInfo?.videos?.results} />
+          <TrailerModal embedKey={movieInfo?.videos?.results} title={title} />
           <WatchMovieModal
             movieId={movieId}
             movieType={movieType}
+            title={title}
             tvSeasons={
               movieInfo?.seasons && movieInfo?.seasons[0]?.season_number == 0
                 ? movieInfo?.seasons.slice(1)

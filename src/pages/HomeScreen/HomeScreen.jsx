@@ -36,7 +36,7 @@ function HomeScreen() {
         {/* Navbar */}
         <Navbar />
         {/* HeroSection */}
-        <Banner movieId={movieId} movieType={movieType} />
+        <Banner movieId={movieId} movieType={movieType} showDetails />
 
         {/* Rows */}
         <Rows

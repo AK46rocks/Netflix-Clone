@@ -1,63 +1,68 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
+import useModalOpen from "../../hooks/useModalOpen";
+import "../../styles/hulkModal.css";
 import "./TrailerModal.css";
 
-const Modal = ({ embedKey }) => {
-  const [youtubeKey, setYoutubeKey] = useState("tgbNymZ7vqY");
+const pickTrailer = (videos) => {
+  const youtube = videos.filter((v) => v.site === "YouTube" || !v.site);
+  return (
+    youtube.find((v) => v.name === "Official Trailer") ||
+    youtube.find((v) => v.type === "Trailer") ||
+    youtube[0]
+  );
+};
 
-  useEffect(() => {
-    const fetchTrailer = async () => {
-      if (embedKey.length > 0) {
-        setYoutubeKey(embedKey[0].key);
-        embedKey.forEach((movie) => {
-          if (movie.name === "Official Trailer") {
-            setYoutubeKey(movie.key);
-          }
-        });
-      }
-    };
-    fetchTrailer();
-  }, [embedKey]);
+const Modal = ({ embedKey = [], title }) => {
+  const open = useModalOpen("playTrailer");
+  const trailer = useMemo(() => pickTrailer(embedKey), [embedKey]);
 
   return (
-    <>
-      <div
-        className="modal fade"
-        id="playTrailer"
-        tabIndex="-1"
-        aria-labelledby="exampleModalLabel"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-lg modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header bg-dark">
-              <img
-                src="/images/hulk-logo.svg"
-                alt="HulkuTV"
-                width="60px"
-              />
-              <button
-                type="button"
-                className="btn-close bg-light"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button>
-            </div>
-            <div className="modal-body bg-dark">
-              {embedKey.length === 0 ? (
-                <h3 style={{ color: "white" }}>Sorry, No Trailer Found!!</h3>
+    <div
+      className="modal fade hulk-modal"
+      id="playTrailer"
+      tabIndex="-1"
+      aria-labelledby="playTrailerLabel"
+      aria-hidden="true"
+    >
+      <div className="modal-dialog modal-lg modal-dialog-centered">
+        <div className="modal-content">
+          <div className="hulk-modal__header">
+            <img className="hulk-modal__logo" src="/images/hulk-logo.svg" alt="Hulk TV" />
+            <h5 className="hulk-modal__title" id="playTrailerLabel">
+              {title ? <>{title} <span>· Trailer</span></> : "Trailer"}
+            </h5>
+            <button
+              type="button"
+              className="hulk-modal__close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            >
+              <i className="fa fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div className="hulk-modal__body">
+            <div className="hulk-player">
+              {!trailer ? (
+                <div className="hulk-player__empty">
+                  <i className="fa fa-film" aria-hidden="true"></i>
+                  <strong>No trailer available</strong>
+                  <span>We couldn't find a trailer for this title.</span>
+                </div>
               ) : (
-                <iframe
-                  allow="fullscreen"
-                  src={`https://www.youtube.com/embed/${youtubeKey}?autoplay=0&loop=0&controls=1`}
-                  width="100%"
-                  height="380px"
-                ></iframe>
+                open && (
+                  <iframe
+                    title="Trailer"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0&modestbranding=1`}
+                  ></iframe>
+                )
               )}
             </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

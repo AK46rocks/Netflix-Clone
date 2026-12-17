@@ -11,11 +11,17 @@
 .hulk__smash__logo {
     width: 300px;
     height: auto;
-    filter: drop-shadow(2px 4px 120px rgb(166, 166, 166));
+    filter: drop-shadow(0 8px 60px rgba(95, 209, 43, 0.45));
 }
 
 .gradient__text {
-    color: white;
-    font-size: 24px;
+    max-width: 760px;
+    padding: 0 16px;
+    text-align: center;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
     font-style: italic;
+    background: linear-gradient(90deg, #b8e9a3, #5fd12b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }

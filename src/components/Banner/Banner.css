@@ -1,184 +1,218 @@
-.banner{
-    height: 548px;
-    color: white;
-    width: 100%;
-    position: relative;
-    background: linear-gradient(0deg, rgb(112 126 126) 0%, rgba(107,105,99,0.6951155462184874) 100%);
+.hero {
+  position: relative;
+  min-height: clamp(520px, 82vh, 780px);
+  display: flex;
+  align-items: flex-end;
+  color: #fff;
+  overflow: hidden;
+  background: #000;
+}
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 20%;
+  transform: scale(1.04);
+}
+/* layered shading: dark on the left for text, green glow bottom-right, fade into the page below */
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.62) 42%, rgba(0, 0, 0, 0.15) 100%),
+    linear-gradient(to top, #000 2%, rgba(0, 0, 0, 0) 38%),
+    radial-gradient(circle at 85% 90%, rgba(76, 181, 31, 0.28), transparent 45%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0, rgba(0, 0, 0, 0) 22%);
 }
 
-.banner__content{
-    position: absolute;
-    width: 100%;
-    height: 35rem;
-    mix-blend-mode: overlay;
-    opacity: .7;
-    pointer-events: none;
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 40px) clamp(16px, 4vw, 56px) 72px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.hero__info {
+  max-width: 640px;
 }
 
-.banner__info{
-    position: absolute;
-    top: 51%;
-    left: 2%;
-    width: 100%;
+.hero__title {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 5.2vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
 }
 
-.banner__title{
-    padding-left: 0.9rem;
-    font-weight: 700;
-    color: white;
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.hero__pill {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #cdeec0;
+  background: rgba(95, 209, 43, 0.1);
+  border: 1px solid rgba(95, 209, 43, 0.4);
+  border-radius: 999px;
+}
+.hero__pill--solid {
+  color: #031200;
+  background: #5fd12b;
+  border-color: #5fd12b;
+}
+
+.hero__tagline {
+  margin: 0 0 6px;
+  font-style: italic;
+  color: #8fd36f;
+}
+.hero__overview {
+  margin: 0 0 24px;
+  font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+  line-height: 1.55;
+  color: #dfe7db;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.hero__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 24px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.hero__btn:active,
+.hero__icon:active {
+  transform: scale(0.96);
+}
+.hero__btn--primary {
+  color: #031200;
+  background: linear-gradient(135deg, #7bea45, #4cb51f);
+  box-shadow: 0 8px 26px rgba(76, 181, 31, 0.45);
+}
+.hero__btn--primary:hover {
+  box-shadow: 0 10px 34px rgba(95, 209, 43, 0.65);
+  transform: translateY(-2px);
+  color: #031200;
+}
+.hero__btn--glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.hero__btn--glass:hover {
+  color: #fff;
+  background: rgba(95, 209, 43, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(95, 209, 43, 0.7);
+}
+
+.hero__icon {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.hero__icon:hover {
+  background: rgba(95, 209, 43, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(95, 209, 43, 0.7);
+}
+.hero__icon--heart.is-added {
+  color: #ff5a6e;
+  background: rgba(255, 90, 110, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(255, 90, 110, 0.7);
+}
+
+.hero__side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.hero__score {
+  width: 84px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cdeec0;
+}
+.hero__score span {
+  display: block;
+  margin-top: 6px;
+}
+.hero__poster {
+  width: clamp(170px, 17vw, 240px);
+  border-radius: 16px;
+  border: 1px solid rgba(95, 209, 43, 0.35);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), 0 0 40px rgba(95, 209, 43, 0.15);
+}
+
+@media (max-width: 900px) {
+  .hero__poster {
+    display: none;
   }
-.banner__title > span{
-    margin: auto;
-    font-size: 1.5rem;
-    margin-left: 0.5rem;
-    font-family: "Work Sans",sans-serif;
-    font-weight: 500;
-    opacity: .7;
 }
-.banner__genres{
-    margin-left: 1rem;
-    padding-bottom: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-}
-.banner__genres .genres__info{
-    color: #fff;
-    padding: 0.25rem 0.5rem;
-    padding-left: 0.9rem;
-    background: #ffc800;
-    border: 1px solid #FFD700;
-    border-radius: 5px;
-    margin-right: 0.5rem;
-    margin-left: 5px;
-    text-transform: uppercase;
-    font-size: .95rem;
-    font-weight: 700;
-}
-.banner__runtime{
-    color: black;
-    padding: 0.25rem 0.5rem;
-    padding-left: 0.9rem;
-    background: #ffc800;
-    border: 1px solid #ffc800;
-    border-radius: 5px;
-    margin-right: 0.5rem;
-    margin-left: 3px;
-    text-transform: uppercase;
-    font-size: .95rem;
-    font-weight: 700;
-}
-.banner__buttons button{
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-    padding-left: 1.4rem;
-    padding-right: 1.4rem;
-    margin-left: 1rem;
-    font-size: 20px;
-    border: none;
-    outline: none;
-    background-color: #fff;
-    color: black;
-    border-radius: 5px;
-}
-.banner__buttons button:hover{
-    cursor: pointer;
-    color: #ffff;
-    background-color: rgba(51, 51, 51, 0.5);
-}
-
-.tooltip__info{
-    font-size: 23px;
-}
-.give__heart{
-    padding: .6rem 1.2rem .6rem 1.2rem !important;
-    background-color: white;
-    border-radius: 50% !important;
-    border: 1px solid white;
-    margin-left: 15px;
-    margin-bottom: 7px;
-    cursor: pointer;
-    color: #FFD700;
-}
-.give__heart:focus .tooltip__info{
-    color: red;
-}
-.banner__progress{
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-}
-.banner__progressbar{
-    width: 100px;
-    height: 100px;
-    margin-right: 5rem;
-    margin-top: -3rem;
-}
-.banner__progressbar .user__score{
-    font-weight: 700;
-}
-.banner__description{
-    width: 45rem;
-    padding: 1rem;
-    line-height: 1.3;
-    height: 80px;
-    max-width: 460px;
-}
-
-.banner__fadeBottom{
-    position: absolute;
-    bottom: 0px;
-    display: block;
-    width: 100%;
-    height: 50px;
-    background: linear-gradient(to bottom, transparent 0%, black 100%);
-}
-
-/* Progress bar */
-/* Progress barend  */
-@media screen and (max-width:768px) {
-    .banner__description{
-        max-width: 15rem;
-        font-size: 13px
-    }
-    .banner__buttons button{
-        font-size: 18px;
-    }
-    .banner__info{
-        position: absolute;
-        top: 48%;
-        left: 2%;
-        width: 100%;
-    }
-    .banner__genres{
-        padding-bottom: .5rem;
-        margin-left: .5rem;
-    }
-    .banner__genres .genres__info{
-        font-size: .6rem;
-        height: fit-content;
-    }
-    .banner__runtime{
-        font-weight: 600;
-        font-size: .7rem;
-        color: black;
-        margin-top: 1px;
-    }
-    .banner__buttons > button{
-        font-size: 12px;
-        padding-left: 1rem;
-        padding-right: 1rem;
-        margin-left: 0.5rem
-    }
-    .banner__progressbar{
-        width: 70px;
-        height: 80px;
-        margin-right: 2rem;
-        margin-top: 1rem;
-    }
-    .banner__progressbar .user__score{
-        font-size: .83rem;
-    }
-    .tooltip__info{
-        font-size: 17px;
-    }
+@media (max-width: 640px) {
+  .hero {
+    min-height: 560px;
+  }
+  .hero__inner {
+    padding-bottom: 44px;
+  }
+  .hero__side {
+    display: none;
+  }
+  .hero__btn {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 0.92rem;
+  }
+  .hero__icon {
+    width: 44px;
+    height: 44px;
+  }
+  .hero__shade {
+    background:
+      linear-gradient(to top, #000 4%, rgba(0, 0, 0, 0.7) 45%, rgba(0, 0, 0, 0.35) 100%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0, rgba(0, 0, 0, 0) 22%);
+  }
 }
