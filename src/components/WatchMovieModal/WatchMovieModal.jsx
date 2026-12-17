@@ -45,34 +45,34 @@ const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode }) => {
 
     if(media_type == "tv"){
       switch(serverId) {
+        case "1":  
+          return `https://web.nxsha.app/embed/tv/${contentId}/${selectedSeason}/${selectedEp}?lang=hindi&autoplay=false`
         case "2":
-          return `https://vsembed.ru/embed/tv?tmdb=${contentId}&season=${selectedSeason}&episode=${selectedEp}`
+          return `https://vidsrc.sh/embed/tv?tmdb=${contentId}&season=${selectedSeason}&episode=${selectedEp}`
+        case "3": 
+          return `https://autoembed.sbs/embed/tv/${contentId}/${selectedSeason}/${selectedEp}`
+        case "4": 
+          return `https://luxki440das.com//play/${imdbId}`
         case "5": 
           return `https://multiembed.mov/?video_id=${contentId}&tmdb=1&s=${selectedSeason}&e=${selectedEp}`
-        case "3": 
-          return `https://www.2embed.skin/embedtv/${contentId}&s=${selectedSeason}&e=${selectedEp}`
-        case "1":  
-          return `https://web.nxsha.app/embed/tv/${contentId}/${selectedSeason}/${selectedEp}?lang=hindi&autoplay=true`
-        case "4": 
-          return `https://gemma416okl.com/play/${imdbId}`
         default:
-          return `https://vsembed.ru/embed/tv?tmdb=${contentId}&season=${selectedSeason}&episode=${selectedEp}`
+          return `https://vidsrc.sh/embed/tv?tmdb=${contentId}&season=${selectedSeason}&episode=${selectedEp}`
       }
     }
     else {
       switch(serverId) {
+        case "1": 
+          return `https://web.nxsha.app/embed/movie/${contentId}?lang=hindi&autoplay=false`
         case "2":
-          return `https://vsrc.su/embed/movie/${contentId}/`
+          return `https://vidsrc.sh/embed/movie/${contentId}/`
+        case "3": 
+          return `https://autoembed.sbs/embed/movie/${contentId}`
+        case "4": 
+          return `https://luxki440das.com//play/${imdbId}`
         case "5": 
           return `https://multiembed.mov?video_id=${contentId}&tmdb=1`
-        case "3": 
-          return `https://www.2embed.skin/embed/${contentId}`
-        case "1": 
-          return `https://web.nxsha.app/embed/movie/${contentId}?lang=hindi&autoplay=true`
-        case "4": 
-          return `https://gemma416okl.com/play/${imdbId}`
         default:
-          return `https://vsrc.su/embed/movie/${contentId}/`
+          return `https://vidsrc.sh/embed/movie/${contentId}/`
 
       }
     }
