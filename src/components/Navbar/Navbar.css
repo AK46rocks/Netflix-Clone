@@ -77,17 +77,21 @@
 .hnav__search {
   margin-left: auto;
   position: relative;
+}
+.hnav__field {
+  position: relative;
   display: flex;
   align-items: center;
+  margin: 0;
 }
-.hnav__search i {
+.hnav__field i {
   position: absolute;
   left: 14px;
   color: #9db596;
   font-size: 0.85rem;
   pointer-events: none;
 }
-.hnav__search input {
+.hnav__field input {
   width: 240px;
   height: 40px;
   padding: 0 16px 0 38px;
@@ -99,13 +103,13 @@
   outline: 0;
   transition: width 0.25s ease, border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
-.hnav__search input::placeholder {
+.hnav__field input::placeholder {
   color: #9db596;
 }
-.hnav__search input:hover {
+.hnav__field input:hover {
   border-color: rgba(255, 255, 255, 0.3);
 }
-.hnav__search input:focus {
+.hnav__field input:focus {
   width: 340px;
   background: rgba(0, 0, 0, 0.55);
   border-color: var(--hulk-green-bright);
@@ -149,12 +153,15 @@
   .hnav__link {
     padding: 9px 11px;
   }
-  .hnav__search input,
-  .hnav__search input:focus {
+  .hnav__field input,
+  .hnav__field input:focus {
     width: 150px;
   }
-  .hnav__search input:focus {
+  .hnav__field input:focus {
     width: 190px;
+  }
+  .hnav__search {
+    position: static; /* dropdown anchors to the full-width header on phones */
   }
   .hnav__avatar {
     width: 34px;
