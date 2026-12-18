@@ -30,6 +30,7 @@ const ChatScreen = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef(null);
   const chatIdRef = useRef(null);
+  const saveQueue = useRef(Promise.resolve()); // saves run in order, in the background
   chatIdRef.current = chatId;
 
   useEffect(() => {
@@ -76,7 +77,10 @@ const ChatScreen = () => {
   };
 
   // history is best-effort: a failed save must never break the conversation
-  const persist = async (message, firstText) => {
+  const persist = (message, firstText) => {
+    saveQueue.current = saveQueue.current.then(() => persistNow(message, firstText));
+  };
+  const persistNow = async (message, firstText) => {
     if (!uid) return;
     try {
       if (!chatIdRef.current) {
@@ -97,12 +101,11 @@ const ChatScreen = () => {
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
-    const saving = persist(userMsg, query);
+    persist(userMsg, query);
     try {
       const { text: reply, items, outro } = await askCinemaAgent(query);
       const botMsg = { role: "bot", text: reply, items, outro };
       setMessages((prev) => [...prev, botMsg]);
-      await saving; // make sure the chat doc exists before the reply is stored
       persist(botMsg, query);
     } catch (error) {
       console.error(error.message);
