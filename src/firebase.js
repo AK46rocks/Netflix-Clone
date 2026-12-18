@@ -13,7 +13,10 @@ const firebaseConfig = {
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
-const db = getFirestore(firebaseApp);
+// Uses the "(default)" database unless VITE_FIRESTORE_DATABASE names another one
+const db = import.meta.env.VITE_FIRESTORE_DATABASE
+  ? getFirestore(firebaseApp, import.meta.env.VITE_FIRESTORE_DATABASE)
+  : getFirestore(firebaseApp);
 const auth = getAuth(firebaseApp);
 
 export { auth };
