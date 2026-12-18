@@ -12,6 +12,7 @@ import MovieScreen from "./pages/MovieScreen/MovieScreen";
 import ScrollToTop from "./ScrollToTop";
 import SearchScreen from "./pages/SearchScreen/SearchScreen";
 import ChatScreen from "./pages/ChatScreen/ChatScreen";
+import AdBlockerTest from "./pages/AdBlockerTest/AdBlockerTest";
 import { addList } from "./actions";
 import { migrateLocalWatchlist, subscribeWatchlist } from "./api/watchlist";
 
@@ -80,6 +81,7 @@ function App() {
                 ></Route>
                 <Route exact path="/search" element={<SearchScreen />}></Route>
                 <Route exact path="/chat" element={<ChatScreen />}></Route>
+                <Route exact path="/ad-blocker-test" element={<AdBlockerTest />}></Route>
               </Routes>
             </ScrollToTop>
           </>
