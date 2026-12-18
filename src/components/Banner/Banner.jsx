@@ -12,6 +12,7 @@ import { userSelector } from "../../reducers/userSlice";
 import { addToWatchlist, removeFromWatchlist } from "../../api/watchlist";
 import Progressbar from "../CircularProgressbar/ProgressBar";
 import { Link } from "react-router-dom";
+import ShareMovie from "../Groups/ShareMovie";
 
 // showDetails: on the home page the hero is a random pick, so offer a link to its content page
 const Banner = ({ movieId, movieType, showDetails = false }) => {
@@ -142,6 +143,7 @@ const Banner = ({ movieId, movieType, showDetails = false }) => {
                   >
                     <i className="fa-solid fa-heart"></i>
                   </button>
+                  <ShareMovie info={movieInfo} mediaType={movieType} className="hero__icon" />
                 </div>
               </div>
 

@@ -27,7 +27,7 @@ function App() {
           login({
             uid: userAuth.uid,
             email: userAuth.email,
-            displayName: userAuth?.displayName || "User",
+            displayName: userAuth?.displayName || "",
           })
         );
         setLoading(false);

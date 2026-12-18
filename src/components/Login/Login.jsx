@@ -6,6 +6,8 @@ import {
   updateProfile,
 } from "firebase/auth";
 import React, { useRef, useState } from "react";
+import { useDispatch } from "react-redux";
+import { login } from "../../reducers/userSlice";
 import { auth } from "../../firebase";
 import "./Login.css";
 
@@ -14,6 +16,7 @@ const Login = ({ email }) => {
   const [emailField, setEmailField] = useState(email);
   const [userNameField, setUserNameField] = useState("");
   const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
 
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -25,7 +28,7 @@ const Login = ({ email }) => {
     signInWithPopup(auth, provider)
       .then((result) => {
         const user = result.user;
-        console.alert("Signed with Google: ", user);
+        console.log("Signed with Google: ", user.email);
       })
       .catch((error) => {
         const errorMessage = error.message;
@@ -33,26 +36,31 @@ const Login = ({ email }) => {
       });
   };
 
-  const registerUser = (e) => {
+  const registerUser = async (e) => {
     e.preventDefault();
+    const name = userNameField.trim();
+    if (name.length < 2) {
+      alert("Please enter your full name.");
+      userNameRef.current?.focus();
+      return;
+    }
     setLoading(true);
-    createUserWithEmailAndPassword(
-      auth,
-      emailRef.current.value,
-      passwordRef.current.value
-    )
-      .then(() => {
-        updateProfile(auth.currentUser, { displayName: userNameField }).catch(
-          (error) => console.log(error.message)
-        );
-        alert("user registered sucessfully!!");
-        setLoading(false);
-      })
-      .catch((error) => {
-        setLoading(false);
-        console.log(error.message);
-        alert(error.message);
-      });
+    try {
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        emailRef.current.value,
+        passwordRef.current.value
+      );
+      await updateProfile(user, { displayName: name });
+      // the auth listener fired before the name was saved, so refresh the app state
+      dispatch(login({ uid: user.uid, email: user.email, displayName: name }));
+      alert("user registered sucessfully!!");
+    } catch (error) {
+      console.log(error.message);
+      alert(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const signUpUser = (e) => {
@@ -137,8 +145,10 @@ const Login = ({ email }) => {
               <div className="card">
                 <h1 className="login__heading">Register</h1>
                 <input
-                  type="name"
+                  type="text"
                   placeholder="Full Name"
+                  minLength={2}
+                  maxLength={40}
                   ref={userNameRef}
                   value={userNameField}
                   onChange={(e) => setUserNameField(e.target.value)}

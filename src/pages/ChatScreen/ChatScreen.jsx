@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import Navbar from "../../components/Navbar/Navbar";
 import { askCinemaAgent } from "../../api/chat";
 import { userSelector } from "../../reducers/userSlice";
 import { createChat, deleteChat, loadMessages, saveMessage, subscribeChats } from "../../api/chatHistory";
+import { subscribeMyGroups } from "../../api/groups";
+import GroupChat from "../../components/Groups/GroupChat";
+import { CreateGroupDialog, JoinGroupDialog } from "../../components/Groups/GroupDialogs";
 import "./ChatScreen.css";
 
 const SUGGESTIONS = [
@@ -29,6 +33,11 @@ const ChatScreen = () => {
   const [chatId, setChatId] = useState(null); // null = a new chat that is created on the first message
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef(null);
+  const [params, setParams] = useSearchParams();
+  const [groups, setGroups] = useState(null);
+  const [activeGroupId, setActiveGroupId] = useState(params.get("group"));
+  const [dialog, setDialog] = useState(params.get("join") ? "join" : null); // "create" | "join" | null
+  const [joinCode] = useState(params.get("join") || "");
   const chatIdRef = useRef(null);
   const saveQueue = useRef(Promise.resolve()); // saves run in order, in the background
   chatIdRef.current = chatId;
@@ -47,7 +56,29 @@ const ChatScreen = () => {
     );
   }, [uid]);
 
+  useEffect(() => {
+    if (!uid) return;
+    return subscribeMyGroups(uid, setGroups, (e) => {
+      console.error("groups", e.message);
+      setGroups([]);
+    });
+  }, [uid]);
+
+  const closeDialog = () => {
+    setDialog(null);
+    if (params.get("join")) setParams({}, { replace: true }); // drop ?join= so a refresh doesn't reopen it
+  };
+  const enterGroup = (gid) => {
+    setDialog(null);
+    setActiveGroupId(gid);
+    setSidebarOpen(false);
+    setParams({}, { replace: true });
+  };
+  const activeGroup = groups?.find((g) => g.id === activeGroupId) || null;
+  const ownedCount = (groups || []).filter((g) => g.ownerUid === uid).length;
+
   const newChat = () => {
+    setActiveGroupId(null);
     if (loading) return;
     setChatId(null);
     setMessages([WELCOME]);
@@ -55,6 +86,7 @@ const ChatScreen = () => {
   };
 
   const openChat = async (id) => {
+    setActiveGroupId(null);
     if (loading || id === chatId) return setSidebarOpen(false);
     setSidebarOpen(false);
     setChatId(id);
@@ -132,6 +164,25 @@ const ChatScreen = () => {
       <Navbar />
       <div className="chat__layout">
       <aside className={`chat__sidebar${sidebarOpen ? " chat__sidebar--open" : ""}`}>
+        <div className="chat__section">
+          <div className="chat__sectionHead">
+            <span>Groups</span>
+            <span>
+              <button onClick={() => setDialog("join")} title="Join with invite code">Join</button>
+              <button onClick={() => setDialog("create")} title="Create a group">+ New</button>
+            </span>
+          </div>
+          {groups === null && <p className="chat__historyEmpty">Loading…</p>}
+          {groups?.length === 0 && <p className="chat__historyEmpty">Create a group or join one with an invite code.</p>}
+          {groups?.map((g) => (
+            <div key={g.id} className={`chat__historyItem${g.id === activeGroupId ? " active" : ""}`}>
+              <button className="chat__historyTitle" onClick={() => enterGroup(g.id)} title={g.name}>
+                <i className="fa fa-user-group" aria-hidden="true"></i> {g.name}
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="chat__sectionHead"><span>AI assistant</span></div>
         <button className="chat__new" onClick={newChat}>
           <i className="fa fa-plus" aria-hidden="true"></i> New chat
         </button>
@@ -151,8 +202,18 @@ const ChatScreen = () => {
       </aside>
       <div className="chat__container container">
         <button className="chat__toggle" onClick={() => setSidebarOpen((o) => !o)}>
-          <i className="fa fa-bars" aria-hidden="true"></i> History
+          <i className="fa fa-bars" aria-hidden="true"></i> Groups &amp; history
         </button>
+        {activeGroupId ? (
+          activeGroup ? (
+            <GroupChat group={activeGroup} onLeft={() => setActiveGroupId(null)} />
+          ) : (
+            <p className="chat__historyEmpty" style={{ padding: 24 }}>
+              {groups === null ? "Loading group…" : "You're not in this group."}
+            </p>
+          )
+        ) : (
+        <>
         <div className="chat__messages">
           {messages.map((m, i) => (
             <div key={i} className={`chat__row chat__row--${m.role}`}>
@@ -246,7 +307,13 @@ const ChatScreen = () => {
             Send
           </button>
         </form>
+        </>
+        )}
       </div>
+      {dialog === "create" && (
+        <CreateGroupDialog ownedCount={ownedCount} onClose={closeDialog} onDone={enterGroup} />
+      )}
+      {dialog === "join" && <JoinGroupDialog initialCode={joinCode} onClose={closeDialog} onDone={enterGroup} />}
       </div>
     </div>
   );

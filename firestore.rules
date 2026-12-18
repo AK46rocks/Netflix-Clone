@@ -2,12 +2,127 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Everything the app stores lives under users/{uid}/... (watchlist, chats, messages).
-    // Only the signed-in owner can read or write their own data.
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function signedIn() { return request.auth != null; }
+    function docs() { return /databases/$(database)/documents; }
+    function groupPath(gid) { return /databases/$(database)/documents/groups/$(gid); }
+    function isMember(gid) {
+      return signedIn() && request.auth.uid in get(groupPath(gid)).data.memberUids;
     }
 
-    // anything else is denied by default
+    // ---- Private per-user data: watchlist, AI chats (users/{uid}/...) ----
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ---- Group chat ----
+    // groups/{gid}                    { name, ownerUid, inviteCode, memberUids[], createdAt }
+    // groups/{gid}/members/{uid}      { displayName, role, code, joinedAt }
+    // groups/{gid}/messages/{id}      { senderUid, senderName, type, text?, movie?, ts }
+    // invites/{code}                  { gid }      (lets someone holding a code find the group)
+    // groupMeta/{uid}                 { owned, lastGid }   (how many groups a user owns; max 3)
+
+    match /groups/{gid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+
+      // Create: you become owner and only member; max 3 owned (counter is bumped in the same batch).
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'inviteCode', 'memberUids', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.inviteCode is string
+        && request.resource.data.inviteCode.size() >= 6
+        && getAfter(/databases/$(database)/documents/groupMeta/$(request.auth.uid)).data.lastGid == gid;
+
+      // Update: join (add yourself, only with the right code, max 20) or leave (remove yourself).
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids'])
+        && (
+          (
+            !(request.auth.uid in resource.data.memberUids)
+            && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().union([request.auth.uid].toSet())
+            && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1
+            && request.resource.data.memberUids.size() <= 20
+            && existsAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid))
+            && getAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid)).data.code == resource.data.inviteCode
+          ) || (
+            request.auth.uid in resource.data.memberUids
+            && resource.data.ownerUid != request.auth.uid
+            && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([request.auth.uid].toSet())
+          )
+        );
+
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /members/{mid} {
+        allow read: if isMember(gid);
+
+        // Owner's own entry when the group is created, or a join with the correct invite code.
+        allow create: if signedIn() && request.auth.uid == mid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0 && request.resource.data.displayName.size() <= 40
+          && (
+            (
+              !exists(groupPath(gid))
+              && getAfter(groupPath(gid)).data.ownerUid == mid
+            ) || (
+              exists(groupPath(gid))
+              && request.resource.data.code == get(groupPath(gid)).data.inviteCode
+            )
+          );
+
+        // Leave yourself, or the owner removes someone / clears the group on delete.
+        allow delete: if signedIn() && (
+          request.auth.uid == mid || get(groupPath(gid)).data.ownerUid == request.auth.uid
+        );
+      }
+
+      match /messages/{mid} {
+        allow read: if isMember(gid);
+        allow create: if isMember(gid)
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.type in ['text', 'movie']
+          && request.resource.data.senderName is string
+          && (request.resource.data.type != 'text'
+              || (request.resource.data.text is string
+                  && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000))
+          && (request.resource.data.type != 'movie' || request.resource.data.movie.id is number);
+        // messages are permanent; only the owner removes them (when deleting the whole group)
+        allow delete: if signedIn() && get(groupPath(gid)).data.ownerUid == request.auth.uid;
+      }
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && existsAfter(groupPath(request.resource.data.gid))
+        && getAfter(groupPath(request.resource.data.gid)).data.ownerUid == request.auth.uid
+        && getAfter(groupPath(request.resource.data.gid)).data.inviteCode == code;
+      allow delete: if signedIn() && get(groupPath(resource.data.gid)).data.ownerUid == request.auth.uid;
+    }
+
+    // Owned-group counter: +1 only together with creating that group, -1 only together with deleting it.
+    match /groupMeta/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['owned', 'lastGid'])
+        && (
+          (
+            request.resource.data.owned == (resource == null ? 0 : resource.data.owned) + 1
+            && request.resource.data.owned <= 3
+            && !exists(groupPath(request.resource.data.lastGid))
+            && existsAfter(groupPath(request.resource.data.lastGid))
+            && getAfter(groupPath(request.resource.data.lastGid)).data.ownerUid == uid
+          ) || (
+            resource != null
+            && request.resource.data.owned == resource.data.owned - 1
+            && request.resource.data.owned >= 0
+            && exists(groupPath(request.resource.data.lastGid))
+            && !existsAfter(groupPath(request.resource.data.lastGid))
+            && get(groupPath(request.resource.data.lastGid)).data.ownerUid == uid
+          )
+        );
+    }
   }
 }
