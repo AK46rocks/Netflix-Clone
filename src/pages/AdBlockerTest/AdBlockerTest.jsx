@@ -29,6 +29,7 @@ const CHECKS = [
 const PRESETS = {
   none: { sandbox: false, csp: false, guard: false, cosmetic: false, navigation: false },
   sandbox: { sandbox: true, csp: false, guard: false, cosmetic: false, navigation: false },
+  noSandbox: { sandbox: false, csp: true, guard: true, cosmetic: true, navigation: true },
   full: { sandbox: true, csp: true, guard: true, cosmetic: true, navigation: true },
 };
 
@@ -92,13 +93,14 @@ const AdBlockerTest = () => {
         {tab === "embed" && <EmbedTester />}
         <div className="abt__grid" hidden={tab !== "hostile"}>
           <section className="abt__stage">
-            <div className="abt__presets">
-              <span>Presets:</span>
-              <button onClick={() => setLayers(PRESETS.none)}>No protection</button>
-              <button onClick={() => setLayers(PRESETS.sandbox)}>Sandbox only</button>
-              <button onClick={() => setLayers(PRESETS.full)}>All layers</button>
-              <button className="abt__run" onClick={() => setRun((n) => n + 1)}>↻ Reload test</button>
-            </div>
+          <div className="abt__presets">
+            <span>Presets:</span>
+            <button type="button" onClick={() => setLayers(PRESETS.none)}>No protection</button>
+            <button type="button" onClick={() => setLayers(PRESETS.sandbox)}>Sandbox only</button>
+            <button type="button" onClick={() => setLayers(PRESETS.noSandbox)}>No sandbox (other layers)</button>
+            <button type="button" onClick={() => setLayers(PRESETS.full)}>All layers</button>
+            <button type="button" className="abt__run" onClick={() => setRun((n) => n + 1)}>↻ Reload test</button>
+          </div>
             <iframe
               key={run + srcdoc.length}
               ref={frameRef}
