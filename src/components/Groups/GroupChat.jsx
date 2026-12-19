@@ -4,6 +4,8 @@ import { userSelector } from "../../reducers/userSlice";
 import {
   deleteGroup, leaveGroup, sendGroupText, subscribeGroupMessages, subscribeMembers, MAX_MEMBERS,
 } from "../../api/groups";
+import { subscribeLive } from "../../api/playground";
+import PlaygroundRoom from "./PlaygroundRoom";
 import "./Groups.css";
 
 const IMG = "https://image.tmdb.org/t/p/w185";
@@ -37,15 +39,22 @@ const GroupChat = ({ group, onLeft }) => {
   const [showInfo, setShowInfo] = useState(false);
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
+  const [live, setLive] = useState(undefined); // undefined = loading, null = no playground, object = live
+  const [view, setView] = useState("chat"); // "chat" | "playground"
+  const [roomMounted, setRoomMounted] = useState(false); // keeps a joined call alive while you read the chat
   const bottomRef = useRef(null);
   const isOwner = group.ownerUid === user.uid;
 
   useEffect(() => {
     setMessages(null);
     setShowInfo(false);
+    setLive(undefined);
+    setView("chat");
+    setRoomMounted(false);
     const off1 = subscribeGroupMessages(group.id, setMessages, (e) => setError(e.message));
     const off2 = subscribeMembers(group.id, setMembers, () => {});
-    return () => { off1(); off2(); };
+    const off3 = subscribeLive(group.id, setLive, () => setLive(null));
+    return () => { off1(); off2(); off3(); };
   }, [group.id]);
 
   useEffect(() => {
@@ -100,6 +109,13 @@ const GroupChat = ({ group, onLeft }) => {
             {group.memberUids.length} / {MAX_MEMBERS} members {showInfo ? "▴" : "▾"}
           </button>
         </div>
+        <button
+          className="gx__playBtn"
+          onClick={() => { setRoomMounted(true); setView(view === "playground" ? "chat" : "playground"); }}
+        >
+          {live ? <span className="pg__dot" /> : <i className="fa fa-couch" aria-hidden="true"></i>}
+          {view === "playground" ? "Back to chat" : live ? `Playground · live` : "Playground"}
+        </button>
       </div>
 
       {showInfo && (
@@ -123,7 +139,13 @@ const GroupChat = ({ group, onLeft }) => {
         </div>
       )}
 
-      <div className="gx__messages">
+      {roomMounted && (
+        <div style={{ display: view === "playground" ? "flex" : "none", flexDirection: "column", flex: 1, minHeight: 0 }}>
+          <PlaygroundRoom group={group} user={user} live={live === undefined ? null : live} />
+        </div>
+      )}
+
+      <div className="gx__messages" style={view === "playground" ? { display: "none" } : undefined}>
         {messages === null && <p className="gx__muted">Loading messages…</p>}
         {messages?.length === 0 && (
           <p className="gx__muted">No messages yet. Say hi, or share a movie from its page with the Share button.</p>
@@ -144,7 +166,7 @@ const GroupChat = ({ group, onLeft }) => {
       </div>
 
       {error && <p className="gx__error gx__error--bar" onClick={() => setError("")}>{error}</p>}
-      <form className="chat__form" onSubmit={send}>
+      <form className="chat__form" onSubmit={send} style={view === "playground" ? { display: "none" } : undefined}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Message ${group.name}`} maxLength={1000} />
         <button type="submit" disabled={!text.trim()}>Send</button>
       </form>

@@ -78,6 +78,69 @@ service cloud.firestore {
         );
       }
 
+      // ---- Playground (P2P watch room, max 4 people) ----
+      // groups/{gid}/playground/live            { sid, hostUid, hostName, participantUids[], startedAt, hb }
+      // .../live/peers/{uid}                    presence of each participant
+      // .../live/signals/{id}                   WebRTC signalling, readable/deletable only by the addressee
+      match /playground/{pid} {
+        function live() { return get(/databases/$(database)/documents/groups/$(gid)/playground/live); }
+
+        allow read: if isMember(gid) && pid == 'live';
+
+        allow create: if isMember(gid) && pid == 'live'
+          && request.resource.data.keys().hasOnly(['sid', 'hostUid', 'hostName', 'participantUids', 'startedAt', 'hb'])
+          && request.resource.data.hostUid == request.auth.uid
+          && request.resource.data.participantUids == [request.auth.uid]
+          && request.resource.data.sid is string
+          && request.resource.data.hostName is string && request.resource.data.hostName.size() <= 40;
+
+        allow update: if isMember(gid) && pid == 'live' && (
+          // host heartbeat
+          (
+            resource.data.hostUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hb'])
+          ) ||
+          // join (max 4) or leave
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantUids'])
+            && (
+              (
+                !(request.auth.uid in resource.data.participantUids)
+                && request.resource.data.participantUids.toSet() == resource.data.participantUids.toSet().union([request.auth.uid].toSet())
+                && request.resource.data.participantUids.size() == resource.data.participantUids.size() + 1
+                && request.resource.data.participantUids.size() <= 4
+              ) || (
+                request.auth.uid in resource.data.participantUids
+                && resource.data.hostUid != request.auth.uid
+                && request.resource.data.participantUids.toSet() == resource.data.participantUids.toSet().difference([request.auth.uid].toSet())
+              )
+            )
+          )
+        );
+
+        // the host ends it, or anyone in the group clears one whose host stopped sending heartbeats (2 min)
+        allow delete: if isMember(gid) && pid == 'live' && (
+          resource.data.hostUid == request.auth.uid
+          || resource.data.hb < request.time - duration.value(2, 'm')
+        );
+
+        match /peers/{puid} {
+          allow read: if isMember(gid);
+          allow create, update: if isMember(gid) && puid == request.auth.uid
+            && request.auth.uid in live().data.participantUids;
+          allow delete: if isMember(gid) && (puid == request.auth.uid || live().data.hostUid == request.auth.uid);
+        }
+
+        match /signals/{sigId} {
+          allow read, delete: if signedIn() && resource.data.to == request.auth.uid;
+          allow create: if isMember(gid)
+            && request.resource.data.from == request.auth.uid
+            && request.auth.uid in live().data.participantUids
+            && request.resource.data.to in live().data.participantUids
+            && request.resource.data.m is string && request.resource.data.m.size() <= 8000;
+        }
+      }
+
       match /messages/{mid} {
         allow read: if isMember(gid);
         allow create: if isMember(gid)
