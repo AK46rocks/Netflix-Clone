@@ -83,11 +83,6 @@ const AdBlockerTest = () => {
       <div className="abt__wrap">
         <header className="abt__head">
           <h1>Ad-blocker test bench</h1>
-          <p>
-            A fake player page misbehaves like a hostile embed — popups, overlays, trackers, redirects — using only
-            fictional <code>.invalid</code> hosts. Switch protection layers on and off and watch what gets through.
-            Nothing here loads any real streaming site.
-          </p>
         </header>
 
         <div className="abt__tabs">
@@ -161,15 +156,6 @@ const AdBlockerTest = () => {
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="abt__notes">
-          <h2>What this can and can't do</h2>
-          <ul>
-            <li>The guard, filters and sweeper work here because this page <em>authors</em> the iframe document. A normal web page cannot inject scripts into, or intercept the network requests of, a cross-origin iframe it did not write.</li>
-            <li>For third-party embeds a browser only has <strong>sandbox</strong> and <strong>CSP</strong> (and the CSP <code>csp=</code> attribute is Chromium-only). Network-level blocking needs a native webview (desktop/mobile) or a browser extension.</li>
-            <li>The sandbox is what stops popups and parent hijacking for real; the in-page guard can only report them.</li>
-          </ul>
         </section>
       </div>
     </div>

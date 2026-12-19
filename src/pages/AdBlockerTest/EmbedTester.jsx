@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ALLOWED_HOSTS_LABEL, resolveEmbed } from "./embedAllowlist";
+import { ALLOWED_HOSTS_LABEL, resolveEmbed } from "./embedAllowlist.js";
 
 const TOKENS = [
   ["allow-scripts", "Run scripts", "Without this nothing interactive works."],
@@ -41,22 +41,22 @@ const EmbedTester = () => {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Paste a YouTube or Vimeo link (or a localhost / own-site page)"
-          aria-label="Video URL"
+          placeholder="Paste any http(s) URL (YouTube, Vimeo, player page, or site)"
+          aria-label="Embed URL"
         />
         <button type="submit">Load</button>
       </form>
-      <p className="abt__hint">Allowed: {ALLOWED_HOSTS_LABEL}. Anything else is rejected.</p>
+      <p className="abt__hint">Mode: {ALLOWED_HOSTS_LABEL}. Sites sending X-Frame-Options or CSP frame-ancestors may still refuse to frame.</p>
       {error && <p className="abt__err">{error}</p>}
 
       <div className="abt__grid">
         <section>
           <div className="abt__presets">
             <span>Sandbox presets:</span>
-            <button onClick={() => setTokens(PRESETS.strict)}>Strict</button>
-            <button onClick={() => setTokens(PRESETS.typical)}>Typical player</button>
-            <button onClick={() => setTokens(PRESETS.permissive)}>Permissive</button>
-            <button className="abt__run" onClick={() => embed && (setStatus("loading…"), setKey((k) => k + 1))}>↻ Reload</button>
+            <button type="button" onClick={() => setTokens(PRESETS.strict)}>Strict</button>
+            <button type="button" onClick={() => setTokens(PRESETS.typical)}>Typical player</button>
+            <button type="button" onClick={() => setTokens(PRESETS.permissive)}>Permissive</button>
+            <button type="button" className="abt__run" onClick={() => embed && (setStatus("loading…"), setKey((k) => k + 1))}>↻ Reload</button>
           </div>
           {embed ? (
             <iframe
@@ -95,6 +95,7 @@ const EmbedTester = () => {
         <h2>What to expect</h2>
         <ul>
           <li>Change a permission and the frame reloads, so you can see exactly which one a player needs. "Strict" usually leaves a blank or error player; "Typical" is what most embeds need.</li>
+          <li>Many sites (including standard watch pages) block framing via <code>X-Frame-Options</code> or CSP <code>frame-ancestors</code>, so a blank frame can mean server-side framing refusal rather than your sandbox.</li>
           <li>With <b>Allow popups</b> off, a player's popup or new-tab ads are silently blocked by the browser. With it on they open. You won't see a log line for them, because the page can't observe a cross-origin frame.</li>
           <li>The CSP and in-page guard layers from the other tab can't be applied here: they need to run inside the frame, and a different-origin page won't allow that. The sandbox and <code>allow</code> attribute are the controls a web page really has over a third-party embed.</li>
         </ul>

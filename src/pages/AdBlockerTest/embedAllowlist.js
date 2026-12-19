@@ -1,6 +1,4 @@
-// Only embeds from services that publish embeddable players, plus this site / localhost, can be loaded
-// into the "Real embed" tester. Everything else is rejected.
-export const ALLOWED_HOSTS_LABEL = "youtube.com, youtube-nocookie.com, youtu.be, vimeo.com, player.vimeo.com, localhost / 127.0.0.1, and this site's own domain";
+export const ALLOWED_HOSTS_LABEL = "any http(s) URL (YouTube, Vimeo, local/own site, or external)";
 
 const YT = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"]);
 const VIMEO = new Set(["vimeo.com", "www.vimeo.com", "player.vimeo.com"]);
@@ -9,7 +7,7 @@ const LOCAL = new Set(["localhost", "127.0.0.1"]);
 // Returns { ok: true, src, label } with the embeddable address, or { ok: false, error }.
 export const resolveEmbed = (input, ownHost = typeof window !== "undefined" ? window.location.hostname : "") => {
   const raw = (input || "").trim();
-  if (!raw) return { ok: false, error: "Paste a video URL first." };
+  if (!raw) return { ok: false, error: "Paste a URL first." };
   let u;
   try {
     u = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
@@ -40,5 +38,6 @@ export const resolveEmbed = (input, ownHost = typeof window !== "undefined" ? wi
   if (LOCAL.has(host) || (ownHost && host === ownHost.toLowerCase())) {
     return { ok: true, label: "Your own page", src: u.href };
   }
-  return { ok: false, error: `“${host}” isn't on the allow-list. Allowed: ${ALLOWED_HOSTS_LABEL}.` };
+
+  return { ok: true, label: `External (${host})`, src: u.href };
 };
