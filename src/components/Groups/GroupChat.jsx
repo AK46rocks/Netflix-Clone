@@ -89,7 +89,7 @@ const GroupChat = ({ group, onLeft }) => {
     }
   };
 
-  const link = `${window.location.origin}/chat?join=${group.inviteCode}`;
+  const link = `${window.location.origin}/groups?join=${group.inviteCode}`;
 
   return (
     <div className="gx__chat">

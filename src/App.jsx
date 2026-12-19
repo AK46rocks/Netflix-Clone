@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./App.css";
 import HomeScreen from "./pages/HomeScreen/HomeScreen";
 import SignupScreen from "./pages/SignupScreen/SignupScreen";
@@ -11,9 +11,19 @@ import Loading from "./components/Loading/Loading";
 import MovieScreen from "./pages/MovieScreen/MovieScreen";
 import ScrollToTop from "./ScrollToTop";
 import SearchScreen from "./pages/SearchScreen/SearchScreen";
-import ChatScreen from "./pages/ChatScreen/ChatScreen";
+import AskAIScreen from "./pages/AskAIScreen/AskAIScreen";
+import GroupsScreen from "./pages/GroupsScreen/GroupsScreen";
 import { addList } from "./actions";
 import { migrateLocalWatchlist, subscribeWatchlist } from "./api/watchlist";
+
+// old /chat links: invite/group deep links go to Groups, everything else to Ask AI
+function LegacyChatRedirect() {
+  const { search } = useLocation();
+  const p = new URLSearchParams(search);
+  if (p.get("group")) return <Navigate to={`/groups/${p.get("group")}`} replace />;
+  if (p.get("join")) return <Navigate to={`/groups?join=${encodeURIComponent(p.get("join"))}`} replace />;
+  return <Navigate to="/ask-ai" replace />;
+}
 
 function App() {
   const user = useSelector(userSelector);
@@ -79,7 +89,10 @@ function App() {
                   element={<MovieScreen />}
                 ></Route>
                 <Route exact path="/search" element={<SearchScreen />}></Route>
-                <Route exact path="/chat" element={<ChatScreen />}></Route>
+                <Route path="/ask-ai" element={<AskAIScreen />}></Route>
+                <Route path="/groups" element={<GroupsScreen />}></Route>
+                <Route path="/groups/:gid" element={<GroupsScreen />}></Route>
+                <Route path="/chat" element={<LegacyChatRedirect />}></Route>
               </Routes>
             </ScrollToTop>
           </>

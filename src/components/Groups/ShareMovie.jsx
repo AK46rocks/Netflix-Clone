@@ -40,7 +40,7 @@ const ShareMovie = ({ info, mediaType, className = "" }) => {
           {groups === null && <p className="gx__muted">Loading your groups…</p>}
           {groups?.length === 0 && (
             <p className="gx__muted">
-              You're not in any group yet. <Link to="/chat">Create or join one</Link> in Chat first.
+              You're not in any group yet. <Link to="/groups">Create or join one</Link> in Groups first.
             </p>
           )}
           <ul className="gx__pick">
@@ -48,7 +48,7 @@ const ShareMovie = ({ info, mediaType, className = "" }) => {
               <li key={g.id}>
                 <span>{g.name}<em>{g.memberUids.length} members</em></span>
                 {sentTo[g.id] ? (
-                  <Link to={`/chat?group=${g.id}`} className="gx__sent">Sent ✓ Open</Link>
+                  <Link to={`/groups/${g.id}`} className="gx__sent">Sent ✓ Open</Link>
                 ) : (
                   <button onClick={() => share(g)}>Send</button>
                 )}

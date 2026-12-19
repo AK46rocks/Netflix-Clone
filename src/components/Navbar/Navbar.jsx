@@ -31,9 +31,13 @@ const Navbar = () => {
             <i className="fa fa-house" aria-hidden="true"></i>
             <span>Home</span>
           </NavLink>
-          <NavLink to="/chat" className="hnav__link">
+          <NavLink to="/ask-ai" className="hnav__link">
             <i className="fa fa-wand-magic-sparkles" aria-hidden="true"></i>
             <span>Ask AI</span>
+          </NavLink>
+          <NavLink to="/groups" className="hnav__link">
+            <i className="fa fa-user-group" aria-hidden="true"></i>
+            <span>Groups</span>
           </NavLink>
         </nav>
 
