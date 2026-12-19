@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import { DEFAULT_FILTERS, parseFilters } from "./filterEngine";
 import { buildSrcdoc } from "./hostilePage";
+import EmbedTester from "./EmbedTester";
 import "./AdBlockerTest.css";
 
 const LAYERS = [
@@ -34,6 +35,7 @@ const PRESETS = {
 const AdBlockerTest = () => {
   const [layers, setLayers] = useState(PRESETS.full);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [tab, setTab] = useState("hostile");
   const [run, setRun] = useState(0);
   const [results, setResults] = useState({});
   const [events, setEvents] = useState([]);
@@ -88,7 +90,12 @@ const AdBlockerTest = () => {
           </p>
         </header>
 
-        <div className="abt__grid">
+        <div className="abt__tabs">
+          <button className={tab === "hostile" ? "on" : ""} onClick={() => setTab("hostile")}>Hostile test page</button>
+          <button className={tab === "embed" ? "on" : ""} onClick={() => setTab("embed")}>Real embed (YouTube / Vimeo)</button>
+        </div>
+        {tab === "embed" && <EmbedTester />}
+        <div className="abt__grid" hidden={tab !== "hostile"}>
           <section className="abt__stage">
             <div className="abt__presets">
               <span>Presets:</span>
@@ -121,7 +128,7 @@ const AdBlockerTest = () => {
           </aside>
         </div>
 
-        <section className="abt__results">
+        <section className="abt__results" hidden={tab !== "hostile"}>
           <h2>Results <small>{passed}/{CHECKS.length} as expected{done < CHECKS.length ? ` · ${CHECKS.length - done} pending` : ""}</small></h2>
           <table>
             <tbody>
@@ -140,7 +147,7 @@ const AdBlockerTest = () => {
           </table>
         </section>
 
-        <section className="abt__log">
+        <section className="abt__log" hidden={tab !== "hostile"}>
           <h2>Block log <small>{events.length} events</small></h2>
           <div className="abt__events">
             {events.length === 0 && <p>Nothing yet.</p>}

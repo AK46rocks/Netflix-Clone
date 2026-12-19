@@ -26,3 +26,15 @@ tr.bad td:first-child { color: #ffb0b0; }
 .abt__ev span:first-child { color: #5f6d59; } .abt__ev b { color: #6fe03a; } .abt__ev--leak b { color: #ff6b6b; } .abt__ev--csp b { color: #e0c23a; }
 .abt__ev em { color: #8a9a83; font-style: normal; }
 .abt__notes ul { color: #aab9a3; font-size: 0.88rem; line-height: 1.6; }
+
+.abt__tabs { display: flex; gap: 8px; margin: 14px 0; }
+.abt__tabs button { background: rgba(95,209,43,.08); color: #cfe9c4; border: 1px solid rgba(95,209,43,.25); border-radius: 10px; padding: 7px 16px; cursor: pointer; }
+.abt__tabs button.on { background: #4cb51f; color: #fff; border-color: #4cb51f; }
+.abt [hidden] { display: none !important; }
+.abt__embedForm { display: flex; gap: 8px; }
+.abt__embedForm input { flex: 1; background: #0d130b; color: #fff; border: 1px solid rgba(95,209,43,.3); border-radius: 10px; padding: 10px 12px; outline: none; }
+.abt__embedForm input:focus { border-color: #5fd12b; }
+.abt__embedForm button { background: linear-gradient(135deg,#5fd12b,#2c7a10); color: #fff; border: 0; border-radius: 10px; padding: 0 22px; font-weight: 700; cursor: pointer; }
+.abt__hint { color: #7f8c7a; font-size: 0.8rem; margin: 6px 0 10px; }
+.abt__err { color: #ff8a8a; font-size: 0.88rem; margin: 4px 0 10px; }
+.abt__frame--empty { display: flex; align-items: center; justify-content: center; color: #6f7d69; }
