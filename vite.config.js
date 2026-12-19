@@ -7,7 +7,11 @@ export default defineConfig({
     port: 3030,
   },
   plugins: [react()],
+  optimizeDeps: {
+    esbuildOptions: { target: 'esnext' },
+  },
   build: {
     outDir: 'dist',
+    target: 'esnext',
   }
 });

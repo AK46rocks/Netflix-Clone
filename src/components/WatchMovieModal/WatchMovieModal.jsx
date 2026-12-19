@@ -4,6 +4,7 @@ import instance from "../../api/axios";
 import useModalOpen from "../../hooks/useModalOpen";
 import "../../styles/hulkModal.css";
 import "./WatchMovieModal.css";
+import LocalPlayer from "../LocalPlayer/LocalPlayer";
 
 const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode, title }) => {
   const iframeRef = useRef(null);
@@ -203,6 +204,8 @@ const PlayMovie = ({ movieId, movieType, tvSeasons, latestEpisode, title }) => {
             <p className="watch__hint">
               <i className="fa fa-circle-info" aria-hidden="true"></i> Video not loading? Switch to another server.
             </p>
+
+            <LocalPlayer active={open} />
           </div>
         </div>
       </div>
